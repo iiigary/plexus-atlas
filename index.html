@@ -45,7 +45,7 @@
             <span id="themeLabel">深色主题</span>
           </button>
           <footer class="credits">
-            仅供学习 · 3D 改编自 <a href="https://github.com/prathusa/anatomy" target="_blank" rel="noopener">prathusa/anatomy</a>（CC BY 4.0）· 上肢肌肉网格 <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html" target="_blank" rel="noopener">BodyParts3D</a> © DBCLS（CC BY 4.0）· <a href="CREDITS.md" target="_blank">许可</a>
+            仅供学习 · 3D 神经走行 <a href="https://github.com/Z-Anatomy/Models-of-human-anatomy" target="_blank" rel="noopener">Z-Anatomy</a>（CC BY-SA 4.0）· 骨骼与肌肉网格 <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html" target="_blank" rel="noopener">BodyParts3D</a> © DBCLS（CC BY 4.0）· <a href="CREDITS.md" target="_blank">许可</a>
           </footer>
         </div>
       </div>
@@ -89,7 +89,7 @@
       <div class="stage-bar">
         <div class="seg-group seg-solid" id="viewTabs">
           <button class="seg-btn active" data-view="2d" title="追踪连接关系：谁发出谁、纤维怎么走 · V">2D 通路图</button>
-          <button class="seg-btn" data-view="3d" title="看位置与毗邻：前后、内外、与骨和动脉的关系 · V">3D 解剖示意</button>
+          <button class="seg-btn" data-view="3d" title="看位置与毗邻：前后、内外、与骨和动脉的关系 · V">3D 解剖</button>
         </div>
         <div class="lesion-bar">
           <span class="lesion-label">损伤模拟</span>
@@ -100,6 +100,7 @@
           <button class="pill" data-lesion="ulnar" title="尺神经损伤 · 爪形手 · 5">尺神经</button>
           <button class="pill" data-lesion="axillary" title="腋神经损伤 · 方肩 · 6">腋神经</button>
           <button class="pill" data-lesion="long_thoracic" title="胸长神经损伤 · 翼状肩胛 · 7">胸长神经</button>
+          <button class="pill" data-lesion="musculocutaneous" title="肌皮神经损伤 · 屈肘、旋后无力，或只有前臂外侧麻木，视部位而定 · 8">肌皮神经</button>
           <span class="tool-sep" aria-hidden="true"></span>
           <button class="pill pill-cut" id="btnCut" title="手动切断：点通路图上任意结构，可切多处 · X">✂ 手动切断</button>
         </div>
@@ -129,10 +130,11 @@
             <button class="hud-pill" data-toggle="bones">骨骼</button>
             <button class="hud-pill" data-toggle="muscles">肌肉</button>
             <button class="hud-pill" data-toggle="labels">标签</button>
+            <button class="hud-pill" data-toggle="isolate" title="选中或损伤时只显示这条通路、骨骼和相关肌肉，并把镜头对准它">隔离</button>
             <button class="hud-pill" data-toggle="auto">旋转</button>
           </div>
         </div>
-        <div class="hud-bottom" id="hud3dCaption">示意模型，用来看位置与毗邻 · 拖动旋转 · 滚轮缩放 · 右键平移</div>
+        <div class="hud-bottom" id="hud3dCaption">真实走行（束段为补画）· 拖动旋转 · 滚轮缩放 · 右键平移</div>
         <div class="hud-fallback is-hidden" id="hud3dFallback">此浏览器无法创建 WebGL，3D 视图不可用。</div>
       </div>
 
@@ -168,7 +170,7 @@
 
       <div class="limb-svg-box">
         <svg id="limbSvg" viewBox="0 0 440 420" xmlns="http://www.w3.org/2000/svg"></svg>
-        <!-- 「肌肉」页：BodyParts3D 真实网格（js/limb3d.js）；加载失败或无 WebGL 时仍用上面的示意图 -->
+        <!-- 「肌肉」页：BodyParts3D 真实网格，背阔肌取自 Z-Anatomy（js/limb3d.js）；加载失败或无 WebGL 时仍用上面的示意图 -->
         <div class="limb3d is-hidden" id="limb3d"></div>
         <div class="l3-extra is-hidden" id="limb3dExtra"></div>
       </div>

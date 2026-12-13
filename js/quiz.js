@@ -1,11 +1,8 @@
 // 自测：组卷、出题、判分、错题本，以及进入/退出自测时保存和恢复浏览状态。
-// 题型（item.type）：locate 定位题 · reverse 反向题 · case 病例题（见 js/data/quiz.js）· mcq 选择题（见 quizgen.js）。
+// 题型（item.type）：locate 定位题 · reverse 反向题 · case 病例题（见当前图谱数据包的 quiz.js）· mcq 选择题（见 quizgen.js）。
 // 这里的函数只改 state 和自测条里的文字；画面由调用方随后的 app.updateUI() 刷新。
-import { PlexusModel } from './model.js';
-import { nodeMap } from './data/nodes.js';
-import { LESIONS } from './data/lesions.js';
-import { QUIZ_BANK, CASES } from './data/quiz.js';
-import { generateMCQ, MCQ_TYPES } from './quizgen.js';
+import { PlexusModel, NODES, nodeMap, LESIONS, QUIZ_BANK, CASES, META } from './atlas.js';
+import { createMCQ, MCQ_TYPES } from './quizgen.js';
 import { state, clearSelection, clearQuizAnswer, currentQuiz, zonePicking, showCollateralsFor } from './state.js';
 import { store } from './store.js';
 import { riseIn } from './motion.js';
@@ -14,6 +11,7 @@ import { lesionSummary } from './inspector.js';
 const $ = id => document.getElementById(id);
 const label = id => nodeMap[id].label;
 const names = ids => ids.map(id => PlexusModel.zone(id).name).join('、');
+const generateMCQ = createMCQ({ PlexusModel, NODES, nodeMap });
 
 // ==================== 题目 ====================
 const hashStr = s => { let h = 5381; for (const c of s) h = ((h << 5) + h + c.codePointAt(0)) | 0; return (h >>> 0).toString(36); };
@@ -150,7 +148,7 @@ export function answerWithOption(id) {
   showMcqAnswer(item);
 }
 
-// 反向题：点选 / 取消一个上肢图区域
+// 反向题：点选 / 取消一个肢体图区域
 export function togglePick(zoneId) {
   if (!zonePicking()) return;
   if (state.quizPicks.has(zoneId)) state.quizPicks.delete(zoneId);

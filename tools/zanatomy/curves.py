@@ -1,22 +1,16 @@
-# 导出右侧臂丛/上肢神经与动脉曲线的中心线（世界坐标），以及配准用的骨骼和椎骨、背阔肌、斜角肌网格。
+# 导出一个图谱右侧神经与动脉曲线的中心线（世界坐标），以及配准用的骨骼和参照肌肉网格。
 # 神经与动脉在 Z-Anatomy 里是带倒角的曲线：直接取 Bezier 控制点和手柄。
-# 用法：blender -b --disable-autoexec <Startup.blend> --python tools/zanatomy/curves.py -- <outdir>
+# 用法：blender -b --disable-autoexec <Startup.blend> --python tools/zanatomy/curves.py -- <outdir> [brachial|lumbosacral]
 # 输出 <outdir>/curves.json、<outdir>/bones.json（three 坐标：cm，Y 上，Z 前；Blender 为 m，Z 上，−Y 前）
 import bpy, json, sys, os
 
-outdir = sys.argv[sys.argv.index('--') + 1] if '--' in sys.argv else '.'
+args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+outdir = args[0] if args else '.'
+atlas = args[1] if len(args) > 1 else 'brachial'
 os.makedirs(outdir, exist_ok=True)
 
 def T(v):  # Blender 世界 (x, y, z) m → three (x, z, −y) cm
     return [round(v[0] * 100, 3), round(v[2] * 100, 3), round(-v[1] * 100, 3)]
-
-def plexus_root(o):
-    p = o
-    while p:
-        if p.name in ('Brachial plexus.g',):
-            return True
-        p = p.parent
-    return False
 
 NERVE_NAMES = [
     'Roots of brachial plexus', 'Superior trunk of brachial plexus', 'Middle trunk of brachial plexus',
@@ -48,6 +42,31 @@ BONE_NAMES = ['Clavicle.r', 'Scapula.r', 'Humerus.r', 'Radius.r', 'Ulna.r', 'Fir
               'Vertebra C3', 'Vertebra C4', 'Vertebra C5', 'Vertebra C6', 'Vertebra C7', 'Vertebra T1', 'Vertebra T2',
               'Manubrium of sternum']
 MUSCLE_NAMES = ['Latissimus dorsi muscle.r', 'Scalenus anterior muscle.r', 'Scalenus medius muscle.r']
+
+if atlas == 'lumbosacral':
+    NERVE_NAMES = [
+        'Iliohypogastric nerve', 'Ilio-inguinal nerve', 'Genitofemoral nerve', 'Genital branch of genitofemoral nerve',
+        'Femoral branch of genitofemoral nerve', 'Lateral femoral cutaneous nerve', 'Femoral nerve',
+        'Anterior cutaneous branches of femoral nerve', 'Saphenous nerve', 'Infrapatellar branch of saphenous nerve',
+        'Medial crural cutaneous branches of saphenous nerve', 'Obturator nerve', 'Anterior branch of obturator nerve',
+        'Posterior branch of obturator nerve', 'Superior gluteal nerve', 'Sciatic nerve',
+        'Posterior femoral cutaneous nerve', 'Pudendal nerve', 'Tibial nerve', 'Medial sural cutaneous nerve', 'Sural nerve',
+        'Medial plantar nerve', 'Lateral plantar nerve', 'Common plantar digital branches of lateral plantar nerve',
+        'Proper plantar digital branches of lateral plantar nerve', 'Proper plantar digital branches of medial plantar nerve',
+        'Common fibular nerve', 'Sural communicating branch of common fibular nerve', 'Deep fibular nerve',
+        'Muscular branches of deep fibular nerve', 'Dorsal digital branches of deep fibular nerve', 'Superficial fibular nerve',
+        'Medial dorsal cutaneous nerve of foot', 'Intermediate dorsal cutaneous nerve of foot',
+        'Dorsal digital branches of superficial fibular nerve',
+        'Anterior root of spinal nerve',
+        'Common iliac artery', 'External iliac artery', 'Internal iliac artery', 'Femoral artery', 'Deep femoral artery',
+        'Popliteal artery', 'Anterior tibial artery', 'Posterior tibial artery', 'Fibular artery', 'Dorsalis pedis artery',
+        'Superior gluteal artery', 'Inferior gluteal artery',
+    ]
+    # 名称不带 .r 的对象（中线结构）；「内侧足底神经的指总支」在 Z-Anatomy 里漏了 .r
+    PLAIN_NAMES = ['Cauda equina', 'Common plantar digital branches of medial plantar nerve']
+    BONE_NAMES = ['Vertebra T12', 'Vertebra L1', 'Vertebra L2', 'Vertebra L3', 'Vertebra L4', 'Vertebra L5', 'Sacrum',
+                  'Hip bone.r', 'Femur.r', 'Patella.r', 'Tibia.r', 'Fibula.r', 'Talus.r', 'Calcaneus.r']
+    MUSCLE_NAMES = []  # 腰大肌等用 assets/lower-limb 里的 BodyParts3D 网格
 
 dg = bpy.context.evaluated_depsgraph_get()
 curves, missing = {}, []

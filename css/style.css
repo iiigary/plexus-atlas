@@ -132,6 +132,8 @@ header {
 }
 
 .brand h1 { font-size: var(--fs-h1); font-weight: 700; line-height: var(--lh-tight); letter-spacing: 0.02em; }
+/* 图谱切换（臂丛 / 腰骶丛）：普通链接，换网址重新打开页面 */
+.atlas-switch .seg-btn { text-decoration: none; }
 
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 
@@ -780,6 +782,7 @@ svg#limbSvg {
 /* ---------- 打印讲义：浅色、单栏通路图 + 上肢图与说明并排 ---------- */
 @media print {
   @page { margin: 12mm; }
+  .atlas-switch { display: none !important; }
   :root, [data-theme="dark"] {
     --bg: #ffffff; --surface: #ffffff; --surface-2: #f3f5f9; --border: #cfd6e2; --text: #111827; --muted: #4b5563;
     --accent: #1d4ed8; --accent-soft: #e0ecff;

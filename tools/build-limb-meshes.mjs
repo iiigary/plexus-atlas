@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// 从 BodyParts3D 4.0 原始 OBJ 抽出右上肢肌肉与骨骼，打包成 assets/limb/meshes.{json,bin}。
-// 零依赖。用法：
-//   node tools/build-limb-meshes.mjs --source raw/isa_BP3D_4.0_obj_99 --parts raw/isa_element_parts.txt
+// 从 BodyParts3D 4.0 原始 OBJ 抽出一个图谱的肢体肌肉与骨骼，打包成 meshes.{json,bin}
+// （臂丛 → assets/limb/，腰骶丛 → assets/lower-limb/）。零依赖。用法：
+//   node tools/build-limb-meshes.mjs --atlas brachial|lumbosacral --source raw/isa_BP3D_4.0_obj_99 --parts raw/isa_element_parts.txt
 // 数据：BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,55 +12,104 @@ const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, arr) =>
 }, []));
 const SRC = args.source || 'raw/isa_BP3D_4.0_obj_99';
 const PARTS = args.parts || 'raw/isa_element_parts.txt';
-const OUT = args.out || 'assets/limb';
+const ATLAS = args.atlas || 'brachial';
 
-// 靶区 id → BodyParts3D 英文名（与 isa_element_parts.txt 第 2 列一致）
-const TARGET_PARTS = {
-  m_deltoid: ['clavicular part of right deltoid', 'acromial part of right deltoid', 'spinal part of right deltoid'],
-  m_teres_minor: ['right teres minor'],
-  m_subclavius: ['right subclavius'],
-  m_pec: ['clavicular part of right pectoralis major', 'sternocostal part of right pectoralis major',
-    'abdominal part of right pectoralis major', 'right pectoralis minor'],
-  m_serratus: ['right serratus anterior'],
-  m_coraco: ['right coracobrachialis'],
-  m_biceps: ['long head of right biceps brachii', 'short head of right biceps brachii'],
-  m_brachialis: ['right brachialis'],
-  m_pronator: ['humeral head of right pronator teres', 'ulnar head of right pronator teres'],
-  m_flexor_med: ['right flexor carpi radialis', 'right flexor digitorum superficialis'],
-  m_palmaris: ['right palmaris longus'],
-  m_ain: ['right flexor pollicis longus'],
-  m_pq: ['right pronator quadratus'],
-  m_flexor_uln: ['humeral head of right flexor carpi ulnaris', 'ulnar head of right flexor carpi ulnaris'],
-  m_thenar: ['right abductor pollicis brevis', 'right opponens pollicis', 'superficial head of right flexor pollicis brevis'],
-  m_adductor: ['oblique head of right adductor pollicis', 'transverse head of right adductor pollicis'],
-  m_hypothenar: ['abductor digiti minimi of right hand', 'flexor digiti minimi brevis of right hand', 'opponens digiti minimi of right hand'],
-  m_interossei: ['set of dorsal interossei of right hand', 'set of palmar interossei of right hand'],
-  m_rotator: ['right supraspinatus', 'right infraspinatus muscle'],
-  m_rhomboid: ['right rhomboid major', 'right rhomboid minor'],
-  m_teres_major: ['right teres major', 'right subscapularis'],
-  m_triceps: ['long head of right triceps brachii', 'lateral head of right triceps brachii', 'medial head of right triceps brachii'],
-  m_anconeus: ['right anconeus'],
-  m_brachiorad: ['right brachioradialis', 'right extensor carpi radialis longus'],
-  m_supinator: ['right supinator'],
-  m_ext_digits: ['right extensor digitorum', 'right extensor indicis', 'right extensor digiti minimi',
-    'right extensor carpi ulnaris', 'right extensor pollicis longus', 'right extensor pollicis brevis',
-    'right abductor pollicis longus'],
-  // m_latissimus：BodyParts3D 4.0 没有背阔肌，「肌肉」页改用 assets/plexus/ 里 Z-Anatomy 的网格
+// 每个图谱一份配置（靶区 id 与 js/atlases/<图谱>/model.js 的 ZONES 一致；英文名与 isa_element_parts.txt 第 2 列一致）：
+//   target 靶区 → 部件；split 合并文件按连通块拆开再分给靶区；bg 灰色背景肌；bones 骨骼；
+//   context 半透明、不可点的参照骨（臂丛是肋骨，腰骶丛是骶骨和下位腰椎）；out 输出目录
+const CONFIGS = {
+  brachial: {
+    out: 'assets/limb',
+    target: {
+      m_deltoid: ['clavicular part of right deltoid', 'acromial part of right deltoid', 'spinal part of right deltoid'],
+      m_teres_minor: ['right teres minor'],
+      m_subclavius: ['right subclavius'],
+      m_pec: ['clavicular part of right pectoralis major', 'sternocostal part of right pectoralis major',
+        'abdominal part of right pectoralis major', 'right pectoralis minor'],
+      m_serratus: ['right serratus anterior'],
+      m_coraco: ['right coracobrachialis'],
+      m_biceps: ['long head of right biceps brachii', 'short head of right biceps brachii'],
+      m_brachialis: ['right brachialis'],
+      m_pronator: ['humeral head of right pronator teres', 'ulnar head of right pronator teres'],
+      m_flexor_med: ['right flexor carpi radialis', 'right flexor digitorum superficialis'],
+      m_palmaris: ['right palmaris longus'],
+      m_ain: ['right flexor pollicis longus'],
+      m_pq: ['right pronator quadratus'],
+      m_flexor_uln: ['humeral head of right flexor carpi ulnaris', 'ulnar head of right flexor carpi ulnaris'],
+      m_thenar: ['right abductor pollicis brevis', 'right opponens pollicis', 'superficial head of right flexor pollicis brevis'],
+      m_adductor: ['oblique head of right adductor pollicis', 'transverse head of right adductor pollicis'],
+      m_hypothenar: ['abductor digiti minimi of right hand', 'flexor digiti minimi brevis of right hand', 'opponens digiti minimi of right hand'],
+      m_interossei: ['set of dorsal interossei of right hand', 'set of palmar interossei of right hand'],
+      m_rotator: ['right supraspinatus', 'right infraspinatus muscle'],
+      m_rhomboid: ['right rhomboid major', 'right rhomboid minor'],
+      m_teres_major: ['right teres major', 'right subscapularis'],
+      m_triceps: ['long head of right triceps brachii', 'lateral head of right triceps brachii', 'medial head of right triceps brachii'],
+      m_anconeus: ['right anconeus'],
+      m_brachiorad: ['right brachioradialis', 'right extensor carpi radialis longus'],
+      m_supinator: ['right supinator'],
+      m_ext_digits: ['right extensor digitorum', 'right extensor indicis', 'right extensor digiti minimi',
+        'right extensor carpi ulnaris', 'right extensor pollicis longus', 'right extensor pollicis brevis',
+        'right abductor pollicis longus'],
+      // m_latissimus：BodyParts3D 4.0 没有背阔肌，「肌肉」页改用 assets/plexus/ 里 Z-Anatomy 的网格
+    },
+    // 蚓状肌是一个合并文件：按连通块拆成 4 条，从桡侧到尺侧分给两个靶区
+    split: [{ name: 'set of lumbricals of right hand', label: i => `lumbrical ${i + 1} of right hand`,
+      zones: ['m_lumb_lat', 'm_lumb_lat', 'm_lumb_med', 'm_lumb_med'] }],
+    // 指深屈肌：示指部分属 m_ain，环小指部分属 m_flexor_uln。原始网格是一整块，作为灰色背景肌
+    bg: ['right flexor digitorum profundus', 'right extensor carpi radialis brevis'],
+    bones: [
+      'right clavicle', 'right scapula', 'right humerus', 'right radius', 'right ulna',
+      'right scaphoid', 'right lunate', 'right triquetral', 'right pisiform',
+      'right trapezium', 'right trapezoid', 'right capitate', 'right hamate',
+      'right first metacarpal bone', 'right second metacarpal bone', 'right third metacarpal bone',
+      'right fourth metacarpal bone', 'right fifth metacarpal bone',
+      'proximal phalanx of right thumb', 'distal phalanx of right thumb',
+      ...['index', 'middle', 'ring', 'little'].flatMap(f => ['proximal', 'middle', 'distal'].map(p => `${p} phalanx of right ${f} finger`)),
+    ],
+    context: ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth'].map(n => `right ${n} rib`),
+  },
+  lumbosacral: {
+    out: 'assets/lower-limb',
+    target: {
+      m_psoas: ['right psoas major'],
+      m_iliacus: ['right iliacus'],
+      m_sartorius: ['right sartorius'],
+      m_quadriceps: ['right rectus femoris', 'right vastus lateralis', 'right vastus medialis', 'right vastus intermedius'],
+      m_adductors: ['right adductor longus', 'right adductor brevis', 'right adductor magnus', 'right adductor minimus', 'right gracilis'],
+      m_glut_med: ['right gluteus medius', 'right gluteus minimus', 'right tensor fasciae latae'],
+      m_glut_max: ['right gluteus maximus'],
+      m_hamstrings: ['right semitendinosus', 'right semimembranosus', 'long head of right biceps femoris'],
+      m_biceps_short: ['short head of right biceps femoris'],
+      m_triceps_surae: ['medial head of right gastrocnemius', 'lateral head of right gastrocnemius', 'right soleus'],
+      m_tib_post: ['right tibialis posterior'],
+      m_long_flexors: ['right flexor digitorum longus', 'right flexor hallucis longus'],
+      m_foot_intrinsic: ['right abductor hallucis', 'right flexor digitorum brevis', 'abductor digiti minimi of right foot',
+        'medial head of right flexor hallucis brevis', 'lateral head of right flexor hallucis brevis',
+        'oblique head of right adductor hallucis', 'transverse head of right adductor hallucis', 'flexor digiti minimi brevis of right foot',
+        ...['first', 'second', 'third', 'fourth'].map(n => `${n} lumbrical of right foot`),
+        ...['first', 'second', 'third'].map(n => `${n} plantar interosseous of right foot`)],
+      m_tib_ant: ['right tibialis anterior'],
+      m_ext_long: ['right extensor hallucis longus', 'right extensor digitorum longus'],
+      m_fibularis: ['right fibularis longus', 'right fibularis brevis'],
+    },
+    split: [],
+    // 有支配神经、但不在靶区里的肌肉：作灰色背景
+    bg: ['right pectineus', 'right obturator externus', 'right obturator internus', 'right piriformis',
+      'right popliteus', 'right plantaris', 'right fibularis tertius', 'right extensor hallucis brevis'],
+    bones: [
+      'right hip bone', 'right femur', 'right patella', 'right tibia', 'right fibula',
+      'right talus', 'right calcaneus', 'navicular bone of right foot', 'cuboid bone',
+      'right medial cuneiform bone', 'right intermediate cuneiform bone', 'right lateral cuneiform bone',
+      ...['first', 'second', 'third', 'fourth', 'fifth'].map(n => `right ${n} metatarsal bone`),
+      ...['proximal', 'distal'].map(p => `${p} phalanx of right big toe`),
+      ...['second', 'third', 'fourth', 'little'].flatMap(t => ['proximal', 'middle', 'distal'].map(p => `${p} phalanx of right ${t} toe`)),
+    ],
+    context: ['sacrum', 'fourth lumbar vertebra', 'fifth lumbar vertebra'],
+  },
 };
-// 蚓状肌是一个合并文件：按连通块拆成 4 条，从桡侧到尺侧分给两个靶区
-const LUMBRICALS = { name: 'set of lumbricals of right hand', split: ['m_lumb_lat', 'm_lumb_lat', 'm_lumb_med', 'm_lumb_med'] };
-// 指深屈肌：示指部分属 m_ain，环小指部分属 m_flexor_uln。原始网格是一整块，作为灰色背景肌
-const BG_MUSCLES = ['right flexor digitorum profundus', 'right extensor carpi radialis brevis'];
-const BONES = [
-  'right clavicle', 'right scapula', 'right humerus', 'right radius', 'right ulna',
-  'right scaphoid', 'right lunate', 'right triquetral', 'right pisiform',
-  'right trapezium', 'right trapezoid', 'right capitate', 'right hamate',
-  'right first metacarpal bone', 'right second metacarpal bone', 'right third metacarpal bone',
-  'right fourth metacarpal bone', 'right fifth metacarpal bone',
-  'proximal phalanx of right thumb', 'distal phalanx of right thumb',
-  ...['index', 'middle', 'ring', 'little'].flatMap(f => ['proximal', 'middle', 'distal'].map(p => `${p} phalanx of right ${f} finger`)),
-];
-const RIBS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth'].map(n => `right ${n} rib`);
+const CFG = CONFIGS[ATLAS];
+if (!CFG) throw new Error(`没有图谱 ${ATLAS} 的网格配置`);
+const OUT = args.out || CFG.out;
 
 // ---------- 名称 → 文件号 ----------
 const nameToFiles = new Map();
@@ -76,7 +125,13 @@ function filesFor(name) {
   if (!s) throw new Error(`部件表里找不到：${name}`);
   // 同名的镜像件（FJxxxxM）只在没有原件时才用
   const plain = [...s].filter(f => !f.endsWith('M'));
-  return plain.length ? plain : [...s];
+  const files = plain.length ? plain : [...s];
+  // 名字里没写左右、两侧共用一个名字的部件（如 cuboid bone）：只取右侧（x < 0）的那个文件
+  if (files.length > 1 && !/\b(right|left)\b/.test(name)) {
+    const right = files.filter(f => centroid(readObj(f))[0] < 0);
+    if (right.length && right.length < files.length) return right;
+  }
+  return files;
 }
 
 // ---------- OBJ ----------
@@ -161,18 +216,18 @@ const centroid = ({ pos }) => {
 const parts = []; // { key, zone|null, kind: 'muscle'|'bone'|'rib'|'bg', names[], files[], mesh }
 const add = (key, zone, kind, names, mesh, files) => parts.push({ key, zone, kind, names, files, mesh });
 
-for (const [zone, names] of Object.entries(TARGET_PARTS)) {
+for (const [zone, names] of Object.entries(CFG.target)) {
   for (const name of names) {
     const files = filesFor(name);
     add(name, zone, 'muscle', [name], merge(files.map(readObj)), files);
   }
 }
-{
-  const files = filesFor(LUMBRICALS.name);
-  // 4 个最大的连通块是 4 条蚓状肌；其余碎片（接缝处的零散三角形）并到质心最近的那条
+for (const sp of CFG.split) {
+  const files = filesFor(sp.name);
+  // 最大的 n 个连通块是 n 条肌肉；其余碎片（接缝处的零散三角形）并到质心最近的那条
   const all = components(merge(files.map(readObj))).sort((a, b) => b.idx.length - a.idx.length);
-  const n = LUMBRICALS.split.length;
-  if (all.length < n || all[n - 1].idx.length < 300) throw new Error(`蚓状肌只拆出 ${all.length} 块，预期至少 ${n} 条`);
+  const n = sp.zones.length;
+  if (all.length < n || all[n - 1].idx.length < 300) throw new Error(`${sp.name} 只拆出 ${all.length} 块，预期至少 ${n} 块`);
   const groups = all.slice(0, n).map(c => [c]);
   const seeds = groups.map(g => centroid(g[0]));
   for (const c of all.slice(n)) {
@@ -182,11 +237,12 @@ for (const [zone, names] of Object.entries(TARGET_PARTS)) {
   }
   groups.map(merge)
     .sort((a, b) => centroid(a)[0] - centroid(b)[0]) // −X 在外侧：第 1 蚓状肌（示指）最靠外
-    .forEach((c, i) => add(`lumbrical ${i + 1} of right hand`, LUMBRICALS.split[i], 'muscle', [LUMBRICALS.name], c, files));
+    .forEach((c, i) => add(sp.label(i), sp.zones[i], 'muscle', [sp.name], c, files));
 }
-for (const name of BG_MUSCLES) { const f = filesFor(name); add(name, null, 'bg', [name], merge(f.map(readObj)), f); }
-for (const name of BONES) { const f = filesFor(name); add(name, null, 'bone', [name], merge(f.map(readObj)), f); }
-for (const name of RIBS) { const f = filesFor(name); add(name, null, 'rib', [name], merge(f.map(readObj)), f); }
+for (const name of CFG.bg) { const f = filesFor(name); add(name, null, 'bg', [name], merge(f.map(readObj)), f); }
+for (const name of CFG.bones) { const f = filesFor(name); add(name, null, 'bone', [name], merge(f.map(readObj)), f); }
+// 参照骨沿用 kind 'rib'（js/limb3d.js 按它画成半透明、不可点）
+for (const name of CFG.context) { const f = filesFor(name); add(name, null, 'rib', [name], merge(f.map(readObj)), f); }
 
 // ---------- 量化并写出 ----------
 // 原点放在靶区肌肉的包围盒中心；全部件共用一个量化盒（Uint16，精度约 0.01 mm）

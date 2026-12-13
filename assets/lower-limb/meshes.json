@@ -1,0 +1,1601 @@
+{
+ "source": "BodyParts3D 4.0 (isa_BP3D_4.0_obj_99), © The Database Center for Life Science, CC BY 4.0",
+ "units": "cm",
+ "axes": "x: 患者左侧, y: 上, z: 前；原点为靶区肌肉包围盒中心",
+ "qMin": [
+  -8.7053,
+  -58.5775,
+  -12.316
+ ],
+ "qRange": [
+  22.753,
+  117.155,
+  25.591
+ ],
+ "parts": [
+  {
+   "key": "right psoas major",
+   "zone": "m_psoas",
+   "kind": "muscle",
+   "files": [
+    "FJ1431"
+   ],
+   "posOffset": 0,
+   "vCount": 2468,
+   "idxOffset": 14808,
+   "iCount": 14700,
+   "wide": false,
+   "c": [
+    3.71,
+    43.59,
+    -2.05
+   ]
+  },
+  {
+   "key": "right iliacus",
+   "zone": "m_iliacus",
+   "kind": "muscle",
+   "files": [
+    "FJ1422"
+   ],
+   "posOffset": 44208,
+   "vCount": 1457,
+   "idxOffset": 52952,
+   "iCount": 8574,
+   "wide": false,
+   "c": [
+    -1.23,
+    36,
+    -1.59
+   ]
+  },
+  {
+   "key": "right sartorius",
+   "zone": "m_sartorius",
+   "kind": "muscle",
+   "files": [
+    "FJ1434"
+   ],
+   "posOffset": 70100,
+   "vCount": 1736,
+   "idxOffset": 80516,
+   "iCount": 10332,
+   "wide": false,
+   "c": [
+    1.39,
+    8.18,
+    1.65
+   ]
+  },
+  {
+   "key": "right rectus femoris",
+   "zone": "m_quadriceps",
+   "kind": "muscle",
+   "files": [
+    "FJ1433"
+   ],
+   "posOffset": 101180,
+   "vCount": 2842,
+   "idxOffset": 118232,
+   "iCount": 17064,
+   "wide": false,
+   "c": [
+    -2.53,
+    10.35,
+    1.52
+   ]
+  },
+  {
+   "key": "right vastus lateralis",
+   "zone": "m_quadriceps",
+   "kind": "muscle",
+   "files": [
+    "FJ1442"
+   ],
+   "posOffset": 152360,
+   "vCount": 3350,
+   "idxOffset": 172460,
+   "iCount": 20064,
+   "wide": false,
+   "c": [
+    -4.17,
+    2.92,
+    -0.26
+   ]
+  },
+  {
+   "key": "right vastus medialis",
+   "zone": "m_quadriceps",
+   "kind": "muscle",
+   "files": [
+    "FJ1443"
+   ],
+   "posOffset": 212588,
+   "vCount": 2280,
+   "idxOffset": 226268,
+   "iCount": 13656,
+   "wide": false,
+   "c": [
+    0.86,
+    0.96,
+    1.56
+   ]
+  },
+  {
+   "key": "right vastus intermedius",
+   "zone": "m_quadriceps",
+   "kind": "muscle",
+   "files": [
+    "FJ1441"
+   ],
+   "posOffset": 253580,
+   "vCount": 2132,
+   "idxOffset": 266372,
+   "iCount": 12780,
+   "wide": false,
+   "c": [
+    -2.31,
+    3.06,
+    0.64
+   ]
+  },
+  {
+   "key": "right adductor longus",
+   "zone": "m_adductors",
+   "kind": "muscle",
+   "files": [
+    "FJ1402"
+   ],
+   "posOffset": 291932,
+   "vCount": 1308,
+   "idxOffset": 299780,
+   "iCount": 7848,
+   "wide": false,
+   "c": [
+    2.22,
+    13.6,
+    0.78
+   ]
+  },
+  {
+   "key": "right adductor brevis",
+   "zone": "m_adductors",
+   "kind": "muscle",
+   "files": [
+    "FJ1401"
+   ],
+   "posOffset": 315476,
+   "vCount": 734,
+   "idxOffset": 319880,
+   "iCount": 4392,
+   "wide": false,
+   "c": [
+    0.39,
+    17.77,
+    -0.79
+   ]
+  },
+  {
+   "key": "right adductor magnus",
+   "zone": "m_adductors",
+   "kind": "muscle",
+   "files": [
+    "FJ1403"
+   ],
+   "posOffset": 328664,
+   "vCount": 2988,
+   "idxOffset": 346592,
+   "iCount": 17916,
+   "wide": false,
+   "c": [
+    1.62,
+    7.86,
+    -2.15
+   ]
+  },
+  {
+   "key": "right adductor minimus",
+   "zone": "m_adductors",
+   "kind": "muscle",
+   "files": [
+    "FJ1404"
+   ],
+   "posOffset": 382424,
+   "vCount": 981,
+   "idxOffset": 388312,
+   "iCount": 5874,
+   "wide": false,
+   "c": [
+    -0.27,
+    18.92,
+    -1.99
+   ]
+  },
+  {
+   "key": "right gracilis",
+   "zone": "m_adductors",
+   "kind": "muscle",
+   "files": [
+    "FJ1421"
+   ],
+   "posOffset": 400060,
+   "vCount": 1586,
+   "idxOffset": 409576,
+   "iCount": 9516,
+   "wide": false,
+   "c": [
+    5.24,
+    4.33,
+    -0.61
+   ]
+  },
+  {
+   "key": "right gluteus medius",
+   "zone": "m_glut_med",
+   "kind": "muscle",
+   "files": [
+    "FJ1419"
+   ],
+   "posOffset": 428608,
+   "vCount": 1684,
+   "idxOffset": 438712,
+   "iCount": 10068,
+   "wide": false,
+   "c": [
+    -3.14,
+    36.21,
+    -4.97
+   ]
+  },
+  {
+   "key": "right gluteus minimus",
+   "zone": "m_glut_med",
+   "kind": "muscle",
+   "files": [
+    "FJ1420"
+   ],
+   "posOffset": 458848,
+   "vCount": 2106,
+   "idxOffset": 471484,
+   "iCount": 12624,
+   "wide": false,
+   "c": [
+    -3.24,
+    34.72,
+    -3.4
+   ]
+  },
+  {
+   "key": "right tensor fasciae latae",
+   "zone": "m_glut_med",
+   "kind": "muscle",
+   "files": [
+    "FJ1438"
+   ],
+   "posOffset": 496732,
+   "vCount": 627,
+   "idxOffset": 500496,
+   "iCount": 3762,
+   "wide": false,
+   "c": [
+    -6.34,
+    31.87,
+    0.68
+   ]
+  },
+  {
+   "key": "right gluteus maximus",
+   "zone": "m_glut_max",
+   "kind": "muscle",
+   "files": [
+    "FJ1418"
+   ],
+   "posOffset": 508020,
+   "vCount": 1197,
+   "idxOffset": 515204,
+   "iCount": 7110,
+   "wide": false,
+   "c": [
+    0.49,
+    29.66,
+    -7.56
+   ]
+  },
+  {
+   "key": "right semitendinosus",
+   "zone": "m_hamstrings",
+   "kind": "muscle",
+   "files": [
+    "FJ1436"
+   ],
+   "posOffset": 529424,
+   "vCount": 1358,
+   "idxOffset": 537572,
+   "iCount": 8136,
+   "wide": false,
+   "c": [
+    3.45,
+    0.66,
+    -4.85
+   ]
+  },
+  {
+   "key": "right semimembranosus",
+   "zone": "m_hamstrings",
+   "kind": "muscle",
+   "files": [
+    "FJ1435"
+   ],
+   "posOffset": 553844,
+   "vCount": 2308,
+   "idxOffset": 567692,
+   "iCount": 13836,
+   "wide": false,
+   "c": [
+    4.16,
+    2.36,
+    -4.03
+   ]
+  },
+  {
+   "key": "long head of right biceps femoris",
+   "zone": "m_hamstrings",
+   "kind": "muscle",
+   "files": [
+    "FJ1395"
+   ],
+   "posOffset": 595364,
+   "vCount": 2557,
+   "idxOffset": 610708,
+   "iCount": 15330,
+   "wide": false,
+   "c": [
+    -1.24,
+    3.88,
+    -5.58
+   ]
+  },
+  {
+   "key": "short head of right biceps femoris",
+   "zone": "m_biceps_short",
+   "kind": "muscle",
+   "files": [
+    "FJ1444"
+   ],
+   "posOffset": 641368,
+   "vCount": 866,
+   "idxOffset": 646564,
+   "iCount": 5184,
+   "wide": false,
+   "c": [
+    -2.03,
+    -4.68,
+    -3.31
+   ]
+  },
+  {
+   "key": "medial head of right gastrocnemius",
+   "zone": "m_triceps_surae",
+   "kind": "muscle",
+   "files": [
+    "FJ1397"
+   ],
+   "posOffset": 656932,
+   "vCount": 1927,
+   "idxOffset": 668496,
+   "iCount": 11514,
+   "wide": false,
+   "c": [
+    3.04,
+    -23.13,
+    -5.26
+   ]
+  },
+  {
+   "key": "lateral head of right gastrocnemius",
+   "zone": "m_triceps_surae",
+   "kind": "muscle",
+   "files": [
+    "FJ1394"
+   ],
+   "posOffset": 691524,
+   "vCount": 1528,
+   "idxOffset": 700692,
+   "iCount": 9156,
+   "wide": false,
+   "c": [
+    -0.95,
+    -21.54,
+    -6.59
+   ]
+  },
+  {
+   "key": "right soleus",
+   "zone": "m_triceps_surae",
+   "kind": "muscle",
+   "files": [
+    "FJ1437"
+   ],
+   "posOffset": 719004,
+   "vCount": 2211,
+   "idxOffset": 732272,
+   "iCount": 13254,
+   "wide": false,
+   "c": [
+    0.35,
+    -29.72,
+    -4.75
+   ]
+  },
+  {
+   "key": "right tibialis posterior",
+   "zone": "m_tib_post",
+   "kind": "muscle",
+   "files": [
+    "FJ1440"
+   ],
+   "posOffset": 758780,
+   "vCount": 2521,
+   "idxOffset": 773908,
+   "iCount": 15384,
+   "wide": false,
+   "c": [
+    0.44,
+    -44.09,
+    -1.2
+   ]
+  },
+  {
+   "key": "right flexor digitorum longus",
+   "zone": "m_long_flexors",
+   "kind": "muscle",
+   "files": [
+    "FJ1414"
+   ],
+   "posOffset": 804676,
+   "vCount": 2004,
+   "idxOffset": 816700,
+   "iCount": 12012,
+   "wide": false,
+   "c": [
+    -1.1,
+    -48.63,
+    1.14
+   ]
+  },
+  {
+   "key": "right flexor hallucis longus",
+   "zone": "m_long_flexors",
+   "kind": "muscle",
+   "files": [
+    "FJ1415"
+   ],
+   "posOffset": 840724,
+   "vCount": 1381,
+   "idxOffset": 849012,
+   "iCount": 8274,
+   "wide": false,
+   "c": [
+    -0.68,
+    -44.71,
+    -1.11
+   ]
+  },
+  {
+   "key": "right abductor hallucis",
+   "zone": "m_foot_intrinsic",
+   "kind": "muscle",
+   "files": [
+    "FJ1400"
+   ],
+   "posOffset": 865560,
+   "vCount": 536,
+   "idxOffset": 868776,
+   "iCount": 3204,
+   "wide": false,
+   "c": [
+    1.22,
+    -56.57,
+    1.44
+   ]
+  },
+  {
+   "key": "right flexor digitorum brevis",
+   "zone": "m_foot_intrinsic",
+   "kind": "muscle",
+   "files": [
+    "FJ1413"
+   ],
+   "posOffset": 875184,
+   "vCount": 1209,
+   "idxOffset": 882440,
+   "iCount": 7284,
+   "wide": false,
+   "c": [
+    -3.2,
+    -57.97,
+    4.16
+   ]
+  },
+  {
+   "key": "abductor digiti minimi of right foot",
+   "zone": "m_foot_intrinsic",
+   "kind": "muscle",
+   "files": [
+    "FJ1390"
+   ],
+   "posOffset": 897008,
+   "vCount": 643,
+   "idxOffset": 900868,
+   "iCount": 3828,
+   "wide": false,
+   "c": [
+    -2,
+    -57.41,
+    -1.61
+   ]
+  },
+  {
+   "key": "medial head of right flexor hallucis brevis",
+   "zone": "m_foot_intrinsic",
+   "kind": "muscle",
+   "files": [
+    "FJ1396"
+   ],
+   "posOffset": 908524,
+   "vCount": 491,
+   "idxOffset": 911472,
+   "iCount": 2970,
+   "wide": false,
+   "c": [
+    0.26,
+    -56.3,
+    4.89
+   ]
+  },
+  {
+   "key": "lateral head of right flexor hallucis brevis",
+   "zone": "m_foot_intrinsic",
+   "kind": "muscle",
+   "files": [
+    "FJ1393"
+   ],
+   "posOffset": 917412,
+   "vCount": 941,
+   "idxOffset": 923060,
+   "iCount": 5196,
+   "wide": false,
+   "c": [
+    -0.4,
+    -56.39,
+    4.33
+   ]
+  },
+  {
+   "key": "oblique head of right adductor hallucis",
+   "zone": "m_foot_intrinsic",
+   "kind": "muscle",
+   "files": [
+    "FJ1398"
+   ],
+   "posOffset": 933452,
+   "vCount": 523,
+   "idxOffset": 936592,
+   "iCount": 3162,
+   "wide": false,
+   "c": [
+    -2.03,
+    -56.07,
+    2.88
+   ]
+  },
+  {
+   "key": "transverse head of right adductor hallucis",
+   "zone": "m_foot_intrinsic",
+   "kind": "muscle",
+   "files": [
+    "FJ1445"
+   ],
+   "posOffset": 942916,
+   "vCount": 425,
+   "idxOffset": 945468,
+   "iCount": 2454,
+   "wide": false,
+   "c": [
+    -3.83,
+    -57.54,
+    6.19
+   ]
+  },
+  {
+   "key": "flexor digiti minimi brevis of right foot",
+   "zone": "m_foot_intrinsic",
+   "kind": "muscle",
+   "files": [
+    "FJ1391"
+   ],
+   "posOffset": 950376,
+   "vCount": 391,
+   "idxOffset": 952724,
+   "iCount": 2358,
+   "wide": false,
+   "c": [
+    -4.8,
+    -57.58,
+    2.21
+   ]
+  },
+  {
+   "key": "first lumbrical of right foot",
+   "zone": "m_foot_intrinsic",
+   "kind": "muscle",
+   "files": [
+    "FJ1383"
+   ],
+   "posOffset": 957440,
+   "vCount": 319,
+   "idxOffset": 959356,
+   "iCount": 1926,
+   "wide": false,
+   "c": [
+    -1.17,
+    -57.02,
+    4.12
+   ]
+  },
+  {
+   "key": "second lumbrical of right foot",
+   "zone": "m_foot_intrinsic",
+   "kind": "muscle",
+   "files": [
+    "FJ1385"
+   ],
+   "posOffset": 963208,
+   "vCount": 137,
+   "idxOffset": 964032,
+   "iCount": 798,
+   "wide": false,
+   "c": [
+    -2.7,
+    -57.41,
+    5.15
+   ]
+  },
+  {
+   "key": "third lumbrical of right foot",
+   "zone": "m_foot_intrinsic",
+   "kind": "muscle",
+   "files": [
+    "FJ1387"
+   ],
+   "posOffset": 965628,
+   "vCount": 175,
+   "idxOffset": 966680,
+   "iCount": 1074,
+   "wide": false,
+   "c": [
+    -3.04,
+    -57.29,
+    3.75
+   ]
+  },
+  {
+   "key": "fourth lumbrical of right foot",
+   "zone": "m_foot_intrinsic",
+   "kind": "muscle",
+   "files": [
+    "FJ1389"
+   ],
+   "posOffset": 968828,
+   "vCount": 178,
+   "idxOffset": 969896,
+   "iCount": 984,
+   "wide": false,
+   "c": [
+    -3.93,
+    -57.51,
+    3.23
+   ]
+  },
+  {
+   "key": "first plantar interosseous of right foot",
+   "zone": "m_foot_intrinsic",
+   "kind": "muscle",
+   "files": [
+    "FJ1384"
+   ],
+   "posOffset": 971864,
+   "vCount": 339,
+   "idxOffset": 973900,
+   "iCount": 2022,
+   "wide": false,
+   "c": [
+    -3.35,
+    -56.22,
+    5.36
+   ]
+  },
+  {
+   "key": "second plantar interosseous of right foot",
+   "zone": "m_foot_intrinsic",
+   "kind": "muscle",
+   "files": [
+    "FJ1386"
+   ],
+   "posOffset": 977944,
+   "vCount": 322,
+   "idxOffset": 979876,
+   "iCount": 1896,
+   "wide": false,
+   "c": [
+    -4.1,
+    -56.46,
+    4.55
+   ]
+  },
+  {
+   "key": "third plantar interosseous of right foot",
+   "zone": "m_foot_intrinsic",
+   "kind": "muscle",
+   "files": [
+    "FJ1388"
+   ],
+   "posOffset": 983668,
+   "vCount": 386,
+   "idxOffset": 985984,
+   "iCount": 2316,
+   "wide": false,
+   "c": [
+    -4.92,
+    -57.05,
+    3.53
+   ]
+  },
+  {
+   "key": "right tibialis anterior",
+   "zone": "m_tib_ant",
+   "kind": "muscle",
+   "files": [
+    "FJ1439"
+   ],
+   "posOffset": 990616,
+   "vCount": 1293,
+   "idxOffset": 998376,
+   "iCount": 7482,
+   "wide": false,
+   "c": [
+    -0.69,
+    -38.29,
+    0.07
+   ]
+  },
+  {
+   "key": "right extensor hallucis longus",
+   "zone": "m_ext_long",
+   "kind": "muscle",
+   "files": [
+    "FJ1408"
+   ],
+   "posOffset": 1013340,
+   "vCount": 829,
+   "idxOffset": 1018316,
+   "iCount": 4974,
+   "wide": false,
+   "c": [
+    -1.23,
+    -44.52,
+    -0.39
+   ]
+  },
+  {
+   "key": "right extensor digitorum longus",
+   "zone": "m_ext_long",
+   "kind": "muscle",
+   "files": [
+    "FJ1406"
+   ],
+   "posOffset": 1028264,
+   "vCount": 2283,
+   "idxOffset": 1041964,
+   "iCount": 13554,
+   "wide": false,
+   "c": [
+    -3.5,
+    -41.71,
+    1.32
+   ]
+  },
+  {
+   "key": "right fibularis longus",
+   "zone": "m_fibularis",
+   "kind": "muscle",
+   "files": [
+    "FJ1410"
+   ],
+   "posOffset": 1069072,
+   "vCount": 1959,
+   "idxOffset": 1080828,
+   "iCount": 11562,
+   "wide": false,
+   "c": [
+    -2.23,
+    -38.06,
+    -3.83
+   ]
+  },
+  {
+   "key": "right fibularis brevis",
+   "zone": "m_fibularis",
+   "kind": "muscle",
+   "files": [
+    "FJ1409"
+   ],
+   "posOffset": 1103952,
+   "vCount": 900,
+   "idxOffset": 1109352,
+   "iCount": 5298,
+   "wide": false,
+   "c": [
+    -1.46,
+    -46.07,
+    -4.42
+   ]
+  },
+  {
+   "key": "right pectineus",
+   "zone": null,
+   "kind": "bg",
+   "files": [
+    "FJ1427"
+   ],
+   "posOffset": 1119948,
+   "vCount": 692,
+   "idxOffset": 1124100,
+   "iCount": 4140,
+   "wide": false,
+   "c": [
+    1.91,
+    24.65,
+    0.77
+   ]
+  },
+  {
+   "key": "right obturator externus",
+   "zone": null,
+   "kind": "bg",
+   "files": [
+    "FJ1425"
+   ],
+   "posOffset": 1132380,
+   "vCount": 424,
+   "idxOffset": 1134924,
+   "iCount": 2352,
+   "wide": false,
+   "c": [
+    1.73,
+    26.87,
+    -2.81
+   ]
+  },
+  {
+   "key": "right obturator internus",
+   "zone": null,
+   "kind": "bg",
+   "files": [
+    "FJ1426"
+   ],
+   "posOffset": 1139628,
+   "vCount": 1239,
+   "idxOffset": 1147064,
+   "iCount": 7398,
+   "wide": false,
+   "c": [
+    3.11,
+    28.62,
+    -3.37
+   ]
+  },
+  {
+   "key": "right piriformis",
+   "zone": null,
+   "kind": "bg",
+   "files": [
+    "FJ1428"
+   ],
+   "posOffset": 1161860,
+   "vCount": 554,
+   "idxOffset": 1165184,
+   "iCount": 3276,
+   "wide": false,
+   "c": [
+    0.64,
+    32.35,
+    -5.87
+   ]
+  },
+  {
+   "key": "right popliteus",
+   "zone": null,
+   "kind": "bg",
+   "files": [
+    "FJ1430"
+   ],
+   "posOffset": 1171736,
+   "vCount": 431,
+   "idxOffset": 1174324,
+   "iCount": 2574,
+   "wide": false,
+   "c": [
+    0.33,
+    -17.95,
+    -3.2
+   ]
+  },
+  {
+   "key": "right plantaris",
+   "zone": null,
+   "kind": "bg",
+   "files": [
+    "FJ1429"
+   ],
+   "posOffset": 1179472,
+   "vCount": 1258,
+   "idxOffset": 1187020,
+   "iCount": 7536,
+   "wide": false,
+   "c": [
+    1.3,
+    -25.16,
+    -4.73
+   ]
+  },
+  {
+   "key": "right fibularis tertius",
+   "zone": null,
+   "kind": "bg",
+   "files": [
+    "FJ1411"
+   ],
+   "posOffset": 1202092,
+   "vCount": 706,
+   "idxOffset": 1206328,
+   "iCount": 4206,
+   "wide": false,
+   "c": [
+    -2.34,
+    -51.6,
+    -1.8
+   ]
+  },
+  {
+   "key": "right extensor hallucis brevis",
+   "zone": null,
+   "kind": "bg",
+   "files": [
+    "FJ1407"
+   ],
+   "posOffset": 1214740,
+   "vCount": 618,
+   "idxOffset": 1218448,
+   "iCount": 3684,
+   "wide": false,
+   "c": [
+    -1.39,
+    -54.36,
+    3.35
+   ]
+  },
+  {
+   "key": "right hip bone",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "FJ3152"
+   ],
+   "posOffset": 1225816,
+   "vCount": 1187,
+   "idxOffset": 1232940,
+   "iCount": 7122,
+   "wide": false,
+   "c": [
+    1.34,
+    33.08,
+    -3.1
+   ]
+  },
+  {
+   "key": "right femur",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "FJ3365"
+   ],
+   "posOffset": 1247184,
+   "vCount": 1553,
+   "idxOffset": 1256504,
+   "iCount": 9306,
+   "wide": false,
+   "c": [
+    -0.9,
+    9.31,
+    -2.7
+   ]
+  },
+  {
+   "key": "right patella",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "FJ3381"
+   ],
+   "posOffset": 1275116,
+   "vCount": 155,
+   "idxOffset": 1276048,
+   "iCount": 918,
+   "wide": false,
+   "c": [
+    0.02,
+    -13.24,
+    0.83
+   ]
+  },
+  {
+   "key": "right tibia",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "FJ3387"
+   ],
+   "posOffset": 1277884,
+   "vCount": 834,
+   "idxOffset": 1282888,
+   "iCount": 4992,
+   "wide": false,
+   "c": [
+    1.11,
+    -29.39,
+    -2.43
+   ]
+  },
+  {
+   "key": "right fibula",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "FJ3366"
+   ],
+   "posOffset": 1292872,
+   "vCount": 573,
+   "idxOffset": 1296312,
+   "iCount": 3426,
+   "wide": false,
+   "c": [
+    -1.86,
+    -35.09,
+    -4.23
+   ]
+  },
+  {
+   "key": "right talus",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "FJ3385"
+   ],
+   "posOffset": 1303164,
+   "vCount": 692,
+   "idxOffset": 1307316,
+   "iCount": 4140,
+   "wide": false,
+   "c": [
+    1.15,
+    -52.92,
+    -2.46
+   ]
+  },
+  {
+   "key": "right calcaneus",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "FJ3360"
+   ],
+   "posOffset": 1315596,
+   "vCount": 633,
+   "idxOffset": 1319396,
+   "iCount": 3786,
+   "wide": false,
+   "c": [
+    0.69,
+    -55.07,
+    -3.76
+   ]
+  },
+  {
+   "key": "navicular bone of right foot",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "FJ3308"
+   ],
+   "posOffset": 1326968,
+   "vCount": 360,
+   "idxOffset": 1329128,
+   "iCount": 2148,
+   "wide": false,
+   "c": [
+    0.21,
+    -53.05,
+    0.47
+   ]
+  },
+  {
+   "key": "cuboid bone",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "FJ3364"
+   ],
+   "posOffset": 1333424,
+   "vCount": 468,
+   "idxOffset": 1336232,
+   "iCount": 2796,
+   "wide": false,
+   "c": [
+    -1.67,
+    -55.1,
+    -0.37
+   ]
+  },
+  {
+   "key": "right medial cuneiform bone",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "FJ3377"
+   ],
+   "posOffset": 1341824,
+   "vCount": 478,
+   "idxOffset": 1344692,
+   "iCount": 2856,
+   "wide": false,
+   "c": [
+    0.14,
+    -54.25,
+    2.43
+   ]
+  },
+  {
+   "key": "right intermediate cuneiform bone",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "FJ3370"
+   ],
+   "posOffset": 1350404,
+   "vCount": 227,
+   "idxOffset": 1351768,
+   "iCount": 1350,
+   "wide": false,
+   "c": [
+    -0.86,
+    -53.59,
+    1.64
+   ]
+  },
+  {
+   "key": "right lateral cuneiform bone",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "FJ3373"
+   ],
+   "posOffset": 1354468,
+   "vCount": 315,
+   "idxOffset": 1356360,
+   "iCount": 1878,
+   "wide": false,
+   "c": [
+    -1.53,
+    -54.28,
+    0.96
+   ]
+  },
+  {
+   "key": "right first metatarsal bone",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "FJ3351"
+   ],
+   "posOffset": 1360116,
+   "vCount": 563,
+   "idxOffset": 1363496,
+   "iCount": 3366,
+   "wide": false,
+   "c": [
+    -0.81,
+    -55.93,
+    5.78
+   ]
+  },
+  {
+   "key": "right second metatarsal bone",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "FJ3353"
+   ],
+   "posOffset": 1370228,
+   "vCount": 378,
+   "idxOffset": 1372496,
+   "iCount": 2256,
+   "wide": false,
+   "c": [
+    -2.28,
+    -55.22,
+    4.51
+   ]
+  },
+  {
+   "key": "right third metatarsal bone",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "FJ3355"
+   ],
+   "posOffset": 1377008,
+   "vCount": 352,
+   "idxOffset": 1379120,
+   "iCount": 2100,
+   "wide": false,
+   "c": [
+    -3.43,
+    -55.93,
+    4.46
+   ]
+  },
+  {
+   "key": "right fourth metatarsal bone",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "FJ3357"
+   ],
+   "posOffset": 1383320,
+   "vCount": 339,
+   "idxOffset": 1385356,
+   "iCount": 2022,
+   "wide": false,
+   "c": [
+    -3.79,
+    -56.14,
+    3.05
+   ]
+  },
+  {
+   "key": "right fifth metatarsal bone",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "FJ3359"
+   ],
+   "posOffset": 1389400,
+   "vCount": 399,
+   "idxOffset": 1391796,
+   "iCount": 2382,
+   "wide": false,
+   "c": [
+    -4.6,
+    -56.89,
+    2.09
+   ]
+  },
+  {
+   "key": "proximal phalanx of right big toe",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "FJ3310"
+   ],
+   "posOffset": 1396560,
+   "vCount": 245,
+   "idxOffset": 1398032,
+   "iCount": 1458,
+   "wide": false,
+   "c": [
+    -2.11,
+    -57.48,
+    9.96
+   ]
+  },
+  {
+   "key": "distal phalanx of right big toe",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "FJ3192"
+   ],
+   "posOffset": 1400948,
+   "vCount": 222,
+   "idxOffset": 1402280,
+   "iCount": 1320,
+   "wide": false,
+   "c": [
+    -3.25,
+    -57.89,
+    12.07
+   ]
+  },
+  {
+   "key": "proximal phalanx of right second toe",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "FJ3319"
+   ],
+   "posOffset": 1404920,
+   "vCount": 209,
+   "idxOffset": 1406176,
+   "iCount": 1242,
+   "wide": false,
+   "c": [
+    -4.07,
+    -57.46,
+    9.56
+   ]
+  },
+  {
+   "key": "middle phalanx of right second toe",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "FJ3300"
+   ],
+   "posOffset": 1408660,
+   "vCount": 134,
+   "idxOffset": 1409464,
+   "iCount": 792,
+   "wide": false,
+   "c": [
+    -5.12,
+    -57.78,
+    11.37
+   ]
+  },
+  {
+   "key": "distal phalanx of right second toe",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "FJ3189"
+   ],
+   "posOffset": 1411048,
+   "vCount": 102,
+   "idxOffset": 1411660,
+   "iCount": 600,
+   "wide": false,
+   "c": [
+    -5.61,
+    -58.02,
+    12.36
+   ]
+  },
+  {
+   "key": "proximal phalanx of right third toe",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "FJ3320"
+   ],
+   "posOffset": 1412860,
+   "vCount": 213,
+   "idxOffset": 1414140,
+   "iCount": 1266,
+   "wide": false,
+   "c": [
+    -5.34,
+    -57.62,
+    8.39
+   ]
+  },
+  {
+   "key": "middle phalanx of right third toe",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "FJ3301"
+   ],
+   "posOffset": 1416672,
+   "vCount": 148,
+   "idxOffset": 1417560,
+   "iCount": 876,
+   "wide": false,
+   "c": [
+    -6.3,
+    -57.85,
+    10.36
+   ]
+  },
+  {
+   "key": "distal phalanx of right third toe",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "FJ3190"
+   ],
+   "posOffset": 1419312,
+   "vCount": 132,
+   "idxOffset": 1420104,
+   "iCount": 780,
+   "wide": false,
+   "c": [
+    -6.86,
+    -58.04,
+    11.43
+   ]
+  },
+  {
+   "key": "proximal phalanx of right fourth toe",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "FJ3321"
+   ],
+   "posOffset": 1421664,
+   "vCount": 221,
+   "idxOffset": 1422992,
+   "iCount": 1314,
+   "wide": false,
+   "c": [
+    -6.28,
+    -57.66,
+    7.23
+   ]
+  },
+  {
+   "key": "middle phalanx of right fourth toe",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "FJ3302"
+   ],
+   "posOffset": 1425620,
+   "vCount": 177,
+   "idxOffset": 1426684,
+   "iCount": 1050,
+   "wide": false,
+   "c": [
+    -7.29,
+    -57.92,
+    8.86
+   ]
+  },
+  {
+   "key": "distal phalanx of right fourth toe",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "FJ3191"
+   ],
+   "posOffset": 1428784,
+   "vCount": 124,
+   "idxOffset": 1429528,
+   "iCount": 732,
+   "wide": false,
+   "c": [
+    -7.78,
+    -58.06,
+    9.73
+   ]
+  },
+  {
+   "key": "proximal phalanx of right little toe",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "FJ3324"
+   ],
+   "posOffset": 1430992,
+   "vCount": 205,
+   "idxOffset": 1432224,
+   "iCount": 1218,
+   "wide": false,
+   "c": [
+    -7.22,
+    -57.94,
+    5.93
+   ]
+  },
+  {
+   "key": "middle phalanx of right little toe",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "FJ3305"
+   ],
+   "posOffset": 1434660,
+   "vCount": 70,
+   "idxOffset": 1435080,
+   "iCount": 408,
+   "wide": false,
+   "c": [
+    -7.92,
+    -58.03,
+    7.1
+   ]
+  },
+  {
+   "key": "distal phalanx of right little toe",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "FJ3195"
+   ],
+   "posOffset": 1435896,
+   "vCount": 109,
+   "idxOffset": 1436552,
+   "iCount": 630,
+   "wide": false,
+   "c": [
+    -8.35,
+    -58.08,
+    7.84
+   ]
+  },
+  {
+   "key": "sacrum",
+   "zone": null,
+   "kind": "rib",
+   "files": [
+    "FJ3393"
+   ],
+   "posOffset": 1437812,
+   "vCount": 4947,
+   "idxOffset": 1467496,
+   "iCount": 29766,
+   "wide": false,
+   "c": [
+    8.2,
+    35.8,
+    -7.4
+   ]
+  },
+  {
+   "key": "fourth lumbar vertebra",
+   "zone": null,
+   "kind": "rib",
+   "files": [
+    "FJ3165"
+   ],
+   "posOffset": 1527028,
+   "vCount": 1756,
+   "idxOffset": 1537564,
+   "iCount": 10536,
+   "wide": false,
+   "c": [
+    8.28,
+    45.06,
+    -3.92
+   ]
+  },
+  {
+   "key": "fifth lumbar vertebra",
+   "zone": null,
+   "kind": "rib",
+   "files": [
+    "FJ3168"
+   ],
+   "posOffset": 1558636,
+   "vCount": 1946,
+   "idxOffset": 1570312,
+   "iCount": 11676,
+   "wide": false,
+   "c": [
+    8.1,
+    42.05,
+    -4.86
+   ]
+  }
+ ]
+}

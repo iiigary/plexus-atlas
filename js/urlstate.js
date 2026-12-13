@@ -1,8 +1,7 @@
 // 用网址记住当前看的内容，便于分享链接和刷新后恢复。
 // 例：index.html#lesion=erb&level=root　或　#node=radial&view=3d　或　#cut=lat_cord,med_cord　或　#zone=m_thenar
-import { PlexusModel } from './model.js';
-import { nodeMap } from './data/nodes.js';
-import { LIMB_ZONES } from './data/limb.js';
+// 图谱写在 ? 后（?atlas=lumbosacral），由 atlas.js 读取；# 后的状态只对当前图谱有意义。
+import { PlexusModel, nodeMap, LIMB_ZONES, META } from './atlas.js';
 import { state, currentLevel, showCollateralsFor } from './state.js';
 import { store } from './store.js';
 
@@ -54,9 +53,10 @@ export function readHash(first) {
   } else if (own(nodeMap, node)) {
     state.selectedId = node;
   }
-  showCollateralsFor([state.selectedId, ...state.cuts, state.lesionKey === 'long_thoracic' ? 'long_thoracic' : null]);
+  const lesionSites = state.lesionKey ? PlexusModel.lesion(state.lesionKey, state.lesionLevel).marked : [];
+  showCollateralsFor([state.selectedId, ...state.cuts, ...lesionSites]);
 
   const theme = p.get('theme') || (first ? store.pref('theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : null);
   const view = p.get('view') || (first ? store.pref('view', '2d') : '2d');
-  return { theme, present: p.get('present') === '1', view: view === '3d' ? '3d' : '2d' };
+  return { theme, present: p.get('present') === '1', view: view === '3d' && META.has3d ? '3d' : '2d' };
 }

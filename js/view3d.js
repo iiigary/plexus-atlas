@@ -1,15 +1,13 @@
-// 3D 解剖视图：three.js 渲染骨骼、动脉、臂丛与上肢神经走行、肌肉。
+// 3D 解剖视图：three.js 渲染骨骼、动脉、神经丛与肢体神经走行、肌肉。
 // 与 2D 图共用同一份 state 和高亮上下文（context.getHighlightContext），只是另一种画法。
 // 第一次切到 3D 时才创建 WebGL；没有 WebGL 或数据加载失败时显示提示，不影响其余功能。
 //
-// 几何：神经与动脉走行来自 assets/plexus/plexus3d.json（Z-Anatomy 中心线，配准到 BodyParts3D 骨骼；
-// 由 tools/zanatomy/build-plexus3d.mjs 生成），骨骼与肌肉用 assets/limb 和 assets/plexus 的网格。
-// 走行数据的坐标为右臂外侧 +X，渲染时取反（见 V）；网格坐标即渲染坐标。
+// 几何：神经与动脉走行来自 META.view3d.data（Z-Anatomy 中心线，配准到 BodyParts3D 骨骼；臂丛由
+// tools/zanatomy/build-plexus3d.mjs、腰骶丛由 build-lumbosacral3d.mjs 生成），骨骼与肌肉用 META.view3d.meshes。
+// 走行数据的坐标为右侧肢体外侧 +X，渲染时取反（见 V）；网格坐标即渲染坐标。
+import { PlexusModel, NODES, EDGES, LESION_SITES, META } from './atlas.js';
 import * as THREE from 'three';
 import { OrbitControls } from '../vendor/OrbitControls.js';
-import { PlexusModel } from './model.js';
-import { NODES, EDGES } from './data/nodes.js';
-import { LESION_SITES } from './data/lesion-sites.js';
 import { loadMeshPack, fetchJson } from './meshpack.js';
 import { state, labelsHidden } from './state.js';
 import { getHighlightContext } from './context.js';
@@ -25,9 +23,14 @@ labelBox.appendChild(leaderSvg);
 const leaderPool = [];
 const fallback = document.getElementById('hud3dFallback');
 const captionEl = document.getElementById('hud3dCaption');
-const defaultCaption = captionEl.textContent;
+const V3 = META.view3d || {};
+const defaultCaption = V3.caption || '';
+captionEl.textContent = defaultCaption;
+// 预设视角按钮（「聚焦当前」和分隔线之后），由各图谱的 META.view3d.presets 决定
+document.getElementById('camPresets').insertAdjacentHTML('beforeend', (V3.presets || []).map((p, i) =>
+  `<button class="hud-pill${i ? '' : ' active'}" data-cam="${p.cam}"${p.title ? ` title="${p.title}"` : ''}>${p.label}</button>`).join(''));
 
-// 数据按右上肢书写（外侧为正）；把外侧取反，右臂就出现在画面左侧，如同面对患者
+// 数据按右侧肢体书写（外侧为正）；把外侧取反，右侧肢体就出现在画面左侧，如同面对患者
 const V = p => new THREE.Vector3(-p[0], p[1], p[2]);
 
 // 两套配色：浅色舞台用更深、更饱和的颜色，深色舞台用亮色。跟随页面主题切换。
@@ -63,11 +66,18 @@ const TWIG_R = { collateral: 0.07 }; // 细枝（肌支、指神经等），其�
 const EDGE_R = { main: 0.32, ant: 0.27, post: 0.27, collateral: 0.15 };
 const edgeColor = type => ({ main: C.root, ant: C.ant, post: C.post, collateral: C.collateral })[type];
 
+// 去往该节点的连线属前股 / 后股（腰骶丛按神经归属上色，见各图谱 nodes.js 的 EDGES）
+const divisionInto = id => { const e = EDGES.find(x => x.to === id); return e && (e.type === 'ant' || e.type === 'post') ? e.type : null; };
 function baseColor(n) {
   if (NODE_COLOR[n.id]) return NODE_COLOR[n.id];
   if (n.stage === 'root') return C.root;
   if (n.stage === 'trunk') return C.trunk;
   if (n.stage === 'division') return n.divisionType === 'post' ? C.post : C.ant;
+  if (V3.colorByDivision && (n.stage === 'branch' || n.stage === 'subbranch')) {
+    const d = divisionInto(n.id);
+    if (d) return d === 'post' ? C.post : C.ant;
+    if (n.stage === 'branch') return C.trunk;
+  }
   return C.collateral;
 }
 
@@ -83,6 +93,7 @@ let renderer, scene, camera, controls;
 // 走行数据（plexus3d.json）：anchors 锚点、courses 自身走行、extras 细枝、edges 连线路径、
 // arteries 动脉、cameraViews 预设视角、ctxLabels 骨骼/动脉标签、drawn/adjusted 补画或调整过的结构
 let D = null, drawnNodes = new Set(), adjusted = new Set();
+let drawnInto = new Set(); // 有补画连线接入的节点（它与上一级之间的连接不是 Z-Anatomy 数据）
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 // id → { group, mat, cutMat, base, halo, label, r, sphere, anchorK,
@@ -103,10 +114,8 @@ let lastCtx = null;
 
 // 走行数据 + 骨骼/肌肉网格，缺一不可
 async function loadData() {
-  const [data, limb, extra] = await Promise.all([
-    fetchJson('assets/plexus/plexus3d.json'), loadMeshPack('assets/limb/meshes'), loadMeshPack('assets/plexus/meshes'),
-  ]);
-  return { data, parts: [...limb, ...extra] };
+  const [data, ...packs] = await Promise.all([fetchJson(V3.data), ...V3.meshes.map(loadMeshPack)]);
+  return { data, parts: packs.flat() };
 }
 
 // ---------- 几何 ----------
@@ -451,7 +460,8 @@ function captionFor(hit) {
   const id = hit.node;
   // 补画或调整过位置的结构，悬停时说明一句
   const note = drawnNodes.has(id) ? '：这一段在 Z-Anatomy 里缺失或接错，按解剖关系补画'
-    : adjusted.has(id) ? '：上臂近段按教材移到肱动脉内侧' : ' · 点击选中';
+    : adjusted.has(id) ? V3.adjustedNote
+      : drawnInto.has(id) ? '：走行来自 Z-Anatomy，与上一级之间的连接为补画' : ' · 点击选中';
   return nodeObjs[id].node.label + note;
 }
 
@@ -528,7 +538,7 @@ async function build() {
   controls.enableDamping = true;
   controls.dampingFactor = 0.12;
   controls.minDistance = 6;
-  controls.maxDistance = 200;
+  controls.maxDistance = 260; // 腰骶丛「全腿」视角约 230
   controls.addEventListener('start', () => { camTween = null; markPreset(null); });
 
   scene.add(new THREE.HemisphereLight('#dbeafe', '#1e293b', 1.2));
@@ -550,6 +560,7 @@ async function build() {
   }
   D = loaded.data;
   drawnNodes = new Set(D.drawn.nodes);
+  drawnInto = new Set(D.drawn.edges.map(k => k.split('>')[1]));
   adjusted = new Set(D.adjusted);
   captionEl.textContent = defaultCaption;
 

@@ -1,8 +1,5 @@
 // 顶部搜索：结构名、肌肉/皮区名、损伤名、体征与试验别名。子串匹配，名字命中排在前面。
-import { PlexusModel } from './model.js';
-import { NODES, STAGE_NAMES } from './data/nodes.js';
-import { LESIONS } from './data/lesions.js';
-import { SEARCH_ALIASES } from './data/clinical.js';
+import { PlexusModel, NODES, STAGE_NAMES, LESIONS, SEARCH_ALIASES, META } from './atlas.js';
 
 const KIND_NAMES = { motor: '肌肉', cutaneous: '皮区', dermatome: '皮节' };
 const norm = s => (s || '').toLowerCase().replace(/[\s·・（）()]/g, '');
@@ -14,7 +11,7 @@ function buildIndex() {
     names: [n.label, n.en, n.sub, n.id], text: [n.motor, n.sensory].join(' '), action: { node: n.id },
   }));
   PlexusModel.ZONES.forEach(t => out.push({
-    label: t.name, tag: KIND_NAMES[t.kind], sub: '在上肢图上反向溯源',
+    label: t.name, tag: KIND_NAMES[t.kind], sub: `在${META.limbWord}上反向溯源`,
     names: [t.name, ...t.name.split(/[/（）()·]/)], text: '', action: { zone: t.id },
   }));
   Object.entries(PlexusModel.LESION_PRESETS).forEach(([key, preset]) => preset.levels.forEach(l => out.push({

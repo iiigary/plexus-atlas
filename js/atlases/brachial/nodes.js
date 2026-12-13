@@ -180,7 +180,7 @@ export const SPATIAL = {
   med_cut_forearm: '发自内侧束，行于腋动、静脉之间，伴贵要静脉至前臂内侧。',
 };
 
-import { PlexusModel } from '../model.js';
+import { PlexusModel } from './model.js';
 
 export const nodeMap = Object.fromEntries(NODES.map(n => [n.id, n]));
 

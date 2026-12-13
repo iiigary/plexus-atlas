@@ -1,17 +1,18 @@
-// 校验 3D 视图的真实走行数据（assets/plexus/）：节点、连线齐全，连线首尾接在母神经和子节点上，
-// 每个运动靶区都有肌肉网格。用法：node tests/check-plexus3d.mjs
+// 校验 3D 视图的真实走行数据（各图谱 META.view3d）：节点、连线齐全，连线首尾接在母神经和子节点上，
+// 每个运动靶区都有肌肉网格，损伤标记落在走行上。用法：node tests/check-plexus3d.mjs
 import assert from 'node:assert';
-import { readFileSync } from 'node:fs';
-import { PlexusModel } from '../js/model.js';
-import { LESION_SITES } from '../js/data/lesion-sites.js';
+import { readFileSync, readdirSync } from 'node:fs';
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url));
-const D = JSON.parse(read('assets/plexus/plexus3d.json'));
-const limb = JSON.parse(read('assets/limb/meshes.json'));
-const extra = JSON.parse(read('assets/plexus/meshes.json'));
-let n = 0;
+let n = 0, summary = [];
+for (const atlas of readdirSync(new URL('../js/atlases/', import.meta.url))) {
+const { PlexusModel, LESION_SITES = {}, META } = await import(`../js/atlases/${atlas}/index.js`);
+if (!META.has3d) continue;
+const V3 = META.view3d;
+const D = JSON.parse(read(V3.data));
+const packs = V3.meshes.map(m => ({ path: m, meta: JSON.parse(read(`${m}.json`)) }));
 const check = (name, fn) => {
-  try { fn(); n++; } catch (e) { console.error(`✗ ${name}`); throw e; }
+  try { fn(); n++; } catch (e) { console.error(`✗ ${atlas}：${name}`); throw e; }
 };
 
 const isPt = p => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite);
@@ -30,7 +31,7 @@ function distToPoly(x, poly) {
 // 节点的几何：有走行用走行，没有就是锚点；根还包括它通往干的那一段（侧支可以从那里发出）
 const geom = id => {
   const g = [D.courses[id] || [D.anchors[id], D.anchors[id]]];
-  if (PlexusModel.ROOTS.includes(id)) g.push(...Object.entries(D.edges).filter(([k]) => k.startsWith(id + '>') && PlexusModel.TRUNKS.includes(k.split('>')[1])).map(([, p]) => p));
+  if (PlexusModel.ROOTS.includes(id)) g.push(...Object.entries(D.edges).filter(([k]) => k.startsWith(id + '>') && (PlexusModel.TRUNKS || []).includes(k.split('>')[1])).map(([, p]) => p));
   return g;
 };
 const near = (x, id) => Math.min(...geom(id).map(p => distToPoly(x, p)));
@@ -80,26 +81,26 @@ check('补画与调整清单只引用已有的节点和连线', () => {
 
 check('动脉、预设视角、结构标签格式正确', () => {
   D.arteries.forEach(a => { assert.ok(a.id && a.name && a.r > 0, a.id); assert.ok(isPoly(a.path), a.id); });
-  for (const v of ['front', 'top', 'lateral', 'back', 'arm']) {
+  for (const v of V3.presets.map(p => p.cam)) {
     const c = D.cameraViews[v];
     assert.ok(c && isPt(c.target) && isPt(c.dir) && c.dist > 0, `视角 ${v}`);
   }
   D.ctxLabels.forEach(l => { assert.ok(l.text && isPt(l.pos), l.text); assert.ok(['bones', 'artery', 'muscles'].includes(l.layer), l.layer); });
 });
 
-check('每个运动靶区都有肌肉网格（含 Z-Anatomy 背阔肌）', () => {
-  const zones = new Set([...limb.parts, ...extra.parts].map(p => p.zone).filter(Boolean));
+check('每个运动靶区都有肌肉网格', () => {
+  const zones = new Set(packs.flatMap(p => p.meta.parts).map(p => p.zone).filter(Boolean));
   PlexusModel.ZONES.filter(t => t.kind === 'motor').forEach(t => assert.ok(zones.has(t.id), `${t.id} 没有网格`));
 });
 
-check('网格包的偏移与长度在 meshes.bin 范围内', () => {
-  const size = read('assets/plexus/meshes.bin').byteLength;
-  extra.parts.forEach(p => {
+check('网格包的偏移与长度在 meshes.bin 范围内', () => packs.forEach(({ path, meta }) => {
+  const size = read(`${path}.bin`).byteLength;
+  meta.parts.forEach(p => {
     assert.ok(p.posOffset + p.vCount * 6 <= size, `${p.key} 顶点越界`);
     assert.ok(p.idxOffset + p.iCount * (p.wide ? 4 : 2) <= size, `${p.key} 索引越界`);
     assert.ok(p.iCount % 3 === 0 && p.posOffset % 2 === 0 && p.idxOffset % 4 === 0, `${p.key} 对齐`);
   });
-});
+}));
 
 check('损伤部位落在走行上，与模型的平面一致', () => {
   const presets = PlexusModel.LESION_PRESETS;
@@ -124,4 +125,6 @@ check('损伤部位落在走行上，与模型的平面一致', () => {
   }
 });
 
-console.log(`✓ 3D 真实走行 ${n} 项检查通过（${PlexusModel.NODE_IDS.length} 个节点，${PlexusModel.LINKS.length} 条连线，补画 ${D.drawn.edges.length} 条）`);
+summary.push(`${atlas} ${PlexusModel.NODE_IDS.length} 个节点、${PlexusModel.LINKS.length} 条连线、补画 ${D.drawn.edges.length} 条`);
+}
+console.log(`✓ 3D 真实走行 ${n} 项检查通过（${summary.join('；')}）`);

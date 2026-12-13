@@ -1,12 +1,14 @@
 {
-  "name": "brachial-plexus-atlas",
+  "name": "plexus-atlas",
   "private": true,
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "test": "node tests/check-model.mjs && node tests/check-limb-meshes.mjs && node tests/check-plexus3d.mjs",
-    "build:limb": "node tools/build-limb-meshes.mjs --source raw/isa_BP3D_4.0_obj_99 --parts raw/isa_element_parts.txt",
+    "test": "node tests/check-model.mjs && node tests/check-brachial.mjs && node tests/check-lumbosacral.mjs && node tests/check-limb-meshes.mjs && node tests/check-plexus3d.mjs && node tests/check-text.mjs",
+    "build:limb": "node tools/build-limb-meshes.mjs --atlas brachial --source raw/isa_BP3D_4.0_obj_99 --parts raw/isa_element_parts.txt",
+    "build:lower-limb": "node tools/build-limb-meshes.mjs --atlas lumbosacral --source raw/isa_BP3D_4.0_obj_99 --parts raw/isa_element_parts.txt",
     "build:plexus": "node tools/zanatomy/build-plexus3d.mjs",
+    "build:lumbosacral3d": "node tools/zanatomy/build-lumbosacral3d.mjs",
     "start": "python3 serve.py 8765"
   }
 }

@@ -1,0 +1,89 @@
+{
+ "source": "Z-Anatomy – The libre 3D atlas of anatomy (CC BY-SA 4.0), derived from BodyParts3D © The Database Center for Life Science (CC BY 4.0)",
+ "units": "cm",
+ "axes": "与 assets/lower-limb/meshes.json 相同",
+ "qMin": [
+  3.906,
+  45.1366,
+  -10.1271
+ ],
+ "qRange": [
+  8.1696,
+  14.4037,
+  9.8116
+ ],
+ "parts": [
+  {
+   "key": "vertebra T12",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "Vertebra T12"
+   ],
+   "posOffset": 0,
+   "vCount": 1293,
+   "idxOffset": 7760,
+   "iCount": 7758,
+   "wide": false,
+   "c": [
+    7.99,
+    57.02,
+    -6.88
+   ]
+  },
+  {
+   "key": "vertebra L1",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "Vertebra L1"
+   ],
+   "posOffset": 23276,
+   "vCount": 1581,
+   "idxOffset": 32764,
+   "iCount": 9486,
+   "wide": false,
+   "c": [
+    7.97,
+    53.53,
+    -6.1
+   ]
+  },
+  {
+   "key": "vertebra L2",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "Vertebra L2"
+   ],
+   "posOffset": 51736,
+   "vCount": 1344,
+   "idxOffset": 59800,
+   "iCount": 8064,
+   "wide": false,
+   "c": [
+    7.95,
+    50.59,
+    -5.4
+   ]
+  },
+  {
+   "key": "vertebra L3",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "Vertebra L3"
+   ],
+   "posOffset": 75928,
+   "vCount": 1600,
+   "idxOffset": 85528,
+   "iCount": 9480,
+   "wide": false,
+   "c": [
+    7.96,
+    47.63,
+    -5.14
+   ]
+  }
+ ]
+}

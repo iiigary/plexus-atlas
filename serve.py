@@ -14,5 +14,12 @@ class NoCacheHandler(http.server.SimpleHTTPRequestHandler):
 
 port = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
 handler = functools.partial(NoCacheHandler, directory=str(Path(__file__).resolve().parent))
-print(f'臂丛神经可视化：http://localhost:{port}/index.html （Ctrl+C 停止）')
-http.server.ThreadingHTTPServer(('127.0.0.1', port), handler).serve_forever()
+print(f'神经丛图谱：http://localhost:{port}/index.html （Ctrl+C 停止）')
+
+
+class Server(http.server.ThreadingHTTPServer):
+    # 页面一次并发请求三十多个 ES 模块；默认监听队列只有 5，排不下的连接会被重置，页面就缺模块
+    request_queue_size = 128
+
+
+Server(('127.0.0.1', port), handler).serve_forever()

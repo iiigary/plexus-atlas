@@ -93,3 +93,15 @@ export const LIMB_ZONES = {
     { id: 'd_c8', d: 'M 105 240 L 126 250 L 126 402 L 98 402 L 98 353 L 102 300 Z', v: 'p', t: 'C8', lab: [114, 292, 'middle'] },
   ],
 };
+
+// 渲染配置（js/limb.js 读取）。坐标都按前面观写；mirror = 该视图是前面观以 x = mirror/2 为轴的水平镜像。
+// fill：填色并作为分区裁剪范围的轮廓；contour：描边；marks：「肌肉」页的骨性标志。
+export const LIMB = {
+  title: '右上肢',
+  viewBox: [LIMB_W, 420],
+  views: [
+    { v: 'a', title: '前面观', titleX: 110, fill: [LIMB_TORSO, LIMB_ARM], contour: LIMB_ARM + ' ' + LIMB_TORSO_EDGE, marks: LIMB_MARKS.a },
+    { v: 'p', title: '后面观', titleX: LIMB_W - 110, mirror: LIMB_W, fill: [LIMB_TORSO, LIMB_ARM], contour: LIMB_ARM + ' ' + LIMB_TORSO_EDGE, marks: LIMB_MARKS.p },
+  ],
+  zones: LIMB_ZONES,
+};

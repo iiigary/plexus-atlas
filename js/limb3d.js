@@ -1,22 +1,21 @@
-// 右上肢「肌肉」页的真实网格视图（BodyParts3D 4.0，CC BY 4.0）。
-// 网格由 tools/build-limb-meshes.mjs 生成到 assets/limb/。BodyParts3D 没有的肌肉（背阔肌）
+// 肢体「肌肉」页的真实网格视图（BodyParts3D 4.0，CC BY 4.0）。
+// 网格由 tools/build-limb-meshes.mjs 生成，路径见数据包 META.limbMeshes。臂丛里 BodyParts3D 没有的肌肉（背阔肌）
 // 取自 assets/plexus/ 的 Z-Anatomy 网格（CC BY-SA 4.0，与「3D 解剖」视图共用，坐标系相同）。
 // 每块肌肉的状态（与 SVG 分区的类名相同：active-motor、active-lesion…）由 limb.js 每次高亮时传进来，
 // 所以图上的说法和下方摘要始终一致。按需渲染：只有拖动、补间、状态变化时才画。
+import { PlexusModel, META, LIMB } from './atlas.js';
 import * as THREE from 'three';
 import { OrbitControls } from '../vendor/OrbitControls.js';
-import { PlexusModel } from './model.js';
 import { loadMeshPack } from './meshpack.js';
 
-const ASSET = 'assets/limb/meshes';
-const EXTRA_ASSET = 'assets/plexus/meshes';
 const FOV = 30;
 
 // 补充包只取主包里没有的肌肉；加载失败时照常显示，缺的肌肉由 limb.js 在图下方放文字按钮代替
 async function loadParts() {
+  const { main: mainAsset, extra: extraAsset } = META.limbMeshes;
   const [main, extra] = await Promise.all([
-    loadMeshPack(ASSET),
-    loadMeshPack(EXTRA_ASSET).catch(err => { console.warn('补充肌肉网格加载失败', err); return []; }),
+    loadMeshPack(mainAsset),
+    !extraAsset ? [] : loadMeshPack(extraAsset).catch(err => { console.warn('补充肌肉网格加载失败', err); return []; }),
   ]);
   const have = new Set(main.map(p => p.zone).filter(Boolean));
   return [...main, ...extra.filter(p => p.zone && !have.has(p.zone))];
@@ -311,10 +310,11 @@ export function setVisible(on) {
 // 建好返回 true；WebGL 不可用或网格加载失败返回 false，调用方继续用 SVG 示意图
 export async function init(container, handlers = {}) {
   root = container;
+  if (!META.limbMeshes) return false;
   onClick = handlers.onZoneClick || onClick;
   onHover = handlers.onHover || onHover;
   root.innerHTML = `
-    <canvas class="l3-canvas" aria-label="右上肢肌肉三维模型：拖动旋转，滚轮缩放，点击肌肉溯源"></canvas>
+    <canvas class="l3-canvas" aria-label="${LIMB.title}肌肉三维模型：拖动旋转，滚轮缩放，点击肌肉溯源"></canvas>
     <div class="l3-labels" aria-hidden="true"></div>
     <div class="l3-tools" role="group" aria-label="视角">
       <button type="button" class="l3-view active" data-view="front">前</button>
@@ -341,7 +341,7 @@ export async function init(container, handlers = {}) {
     scene.add(camera);
     buildScene(await loadParts());
   } catch (err) {
-    console.warn('右上肢网格加载失败，改用示意图', err);
+    console.warn(`${LIMB.title}网格加载失败，改用示意图`, err);
     renderer.dispose();
     return false;
   }

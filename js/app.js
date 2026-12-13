@@ -1,12 +1,12 @@
 // 交互入口：用户操作 → 改 state → updateUI() 刷新所有画面。
 //
 // 数据流（单向）：
-//   state.js（选了什么）→ context.js（经 model.js 推导出该高亮什么）→ 各视图与检查器
-//   视图：plexus2d.js 通路图 · limb.js 上肢图（「肌肉」页用 limb3d.js 的网格）· view3d.js 3D 解剖
+//   state.js（选了什么）→ context.js（经当前图谱的模型推导出该高亮什么）→ 各视图与检查器
+//   视图：plexus2d.js 通路图 · limb.js 肢体图（「肌肉」页用 limb3d.js 的网格）· view3d.js 3D 解剖
+//   图谱（臂丛、腰骶丛）由 atlas.js 按网址载入，各模块只从那里取模型和数据
 //   检查器：inspector.js 底部详情 · 自测：quiz.js · 网址：urlstate.js
 // 规则只有一条：改完 state 调 updateUI()。视图需要整体重建时由 updateUI 自己判断，调用方不用管。
-import { PlexusModel } from './model.js';
-import { nodeMap } from './data/nodes.js';
+import { PlexusModel, NODES, nodeMap, META, LIMB, ATLAS_LIST } from './atlas.js';
 import { state, DEFAULT_3D, clearSelection, currentLevel, currentQuiz, zonePicking, labelsHidden, showCollateralsFor } from './state.js';
 import { store } from './store.js';
 import { getHighlightContext } from './context.js';
@@ -21,7 +21,7 @@ import { initSearch } from './search.js';
 import { riseIn } from './motion.js';
 
 const $ = id => document.getElementById(id);
-const LESION_KEYS = [...document.querySelectorAll('.pill[data-lesion]')].map(b => b.dataset.lesion);
+const LESION_KEYS = META.lesionBar.map(b => b.key);
 const label = id => nodeMap[id].label;
 
 // ==================== 刷新 ====================
@@ -55,18 +55,18 @@ export function updateUI() {
   $('btnPresent').setAttribute('aria-checked', state.present);
   $('quizBox').classList.toggle('show', state.quizMode);
   $('btnSubmitQuiz').classList.toggle('is-hidden', !zonePicking());
-  // 自测时由题型决定主要作答区：反向题放大上肢图，其余题型突出通路图
+  // 自测时由题型决定主要作答区：反向题放大肢体图，其余题型突出通路图
   const item = currentQuiz();
   document.body.classList.toggle('quiz', state.quizMode);
   document.body.classList.toggle('quiz-reverse', !!item && item.type === 'reverse');
   $('quizWhere').textContent = !item ? ''
-    : item.type === 'reverse' ? '在上肢图（前面观 / 后面观）上点选'
+    : item.type === 'reverse' ? `在${META.limbWord}（${LIMB.views.map(v => v.title).join(' / ')}）上点选`
     : item.type === 'mcq' ? '在下面四个选项里选一个'
     : state.view === '3d' ? '在下方 3D 图上点击结构 ↓' : '在下方通路图上点击结构 ↓';
   $('quizWhere').classList.toggle('is-hidden', !item || state.quizAnswered);
   updateLevelBar();
   updateCutBar();
-  // 检查器要先于上肢图：上肢图下方的损伤摘要用到检查器记下的「上一个部位」
+  // 检查器要先于肢体图：肢体图下方的损伤摘要用到检查器记下的「上一个部位」
   renderInspector(getHighlightContext());
   applyAllHighlights();
   syncViewUI();
@@ -112,8 +112,13 @@ function setLesion(key, level) {
   state.cutMode = false;
   state.lesionKey = key || null;
   state.lesionLevel = key ? (level || null) : null;
-  if (key === 'long_thoracic') showCollateralsFor(['long_thoracic']);
+  if (key) showCollateralsFor(levelOf(key, level).sites);
   updateUI();
+}
+
+function levelOf(key, level) {
+  const preset = PlexusModel.LESION_PRESETS[key];
+  return preset.levels.find(l => l.key === level) || preset.levels.find(l => l.key === preset.defaultLevel);
 }
 
 function stepLevel(delta) {
@@ -143,7 +148,7 @@ function selectNode(id) {
   updateUI();
 }
 
-// 选中一个肌肉/皮区，并把上肢图切到它所在的模式
+// 选中一个肌肉/皮区，并把肢体图切到它所在的模式
 function selectZone(zoneId) {
   const z = PlexusModel.zone(zoneId);
   clearSelection();
@@ -201,7 +206,7 @@ const viewHandlers = {
   onLevelClick(key, level) {
     if (!state.quizMode) setLesion(key, level);
   },
-  // 上肢图下方摘要里的名称
+  // 肢体图下方摘要里的名称
   onChipClick(zoneId) {
     if (!state.quizMode) selectZone(zoneId);
   },
@@ -229,6 +234,7 @@ const clearProgress = quizAction(quiz.clearProgress);
 
 // ==================== 视图、主题、投影、重置 ====================
 function setView(view) {
+  if (!META.has3d) view = '2d';
   state.view = view;
   state.hoverId = null;
   store.setPref('view', view);
@@ -289,7 +295,7 @@ function setMenu(open) {
   $('btnTools').setAttribute('aria-expanded', open);
 }
 
-// 上肢图窗格宽度：拖动分隔条调整，双击或「重置」恢复默认。px = null 表示用样式表里的默认值
+// 肢体图窗格宽度：拖动分隔条调整，双击或「重置」恢复默认。px = null 表示用样式表里的默认值
 function setLimbWidth(px) {
   const wb = $('workbench');
   if (px == null) wb.style.removeProperty('--limb-user');
@@ -399,7 +405,7 @@ function onKey(e) {
   else if (k === ' ') togglePulse();
   else if (lower === 'p') { setPresent(!state.present); updateUI(); }
   else if (lower === 'q') toggleQuiz();
-  else if (lower === 'v') setView(state.view === '2d' ? '3d' : '2d');
+  else if (lower === 'v' && META.has3d) setView(state.view === '2d' ? '3d' : '2d');
   else if (lower === 'f' && state.view === '3d') focus3d();
   else if (state.quizMode) {
     const item = currentQuiz();
@@ -426,7 +432,41 @@ function onKey(e) {
   }
 }
 
+// 随图谱变化的页面部分：标题、徽标、损伤栏按钮、3D 页签
+function buildAtlasChrome() {
+  document.title = META.docTitle;
+  document.querySelector('.brand-badge').textContent = META.badge;
+  const sep = document.querySelector('.lesion-bar .tool-sep');
+  META.lesionBar.forEach((b, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'pill';
+    btn.dataset.lesion = b.key;
+    btn.title = b.title + (i < 9 ? ` · ${i + 1}` : '') + (i === 0 ? '；← → 换部位' : '');
+    btn.textContent = b.label;
+    sep.before(btn);
+  });
+  // 没有 3D 的图谱：视图固定为 2D（setView 会拦下），页签不显示
+  if (!META.has3d) $('viewTabs').classList.add('is-hidden');
+  // 没有可隐藏的旁支，「旁支」开关就没有作用
+  if (!NODES.some(n => n.stage === 'collateral')) $('btnCollaterals').classList.add('is-hidden');
+  if (META.legend) { $('legendAnt').textContent = META.legend[0]; $('legendPost').textContent = META.legend[1]; }
+  // 图谱切换：换一个网址重新打开页面，各图谱的 # 状态互不影响
+  const nav = document.createElement('nav');
+  nav.className = 'seg-group seg-solid atlas-switch';
+  nav.setAttribute('aria-label', '切换图谱');
+  ATLAS_LIST.forEach(a => {
+    const link = document.createElement('a');
+    link.className = 'seg-btn' + (a.id === META.id ? ' active' : '');
+    link.href = a.id === ATLAS_LIST[0].id ? location.pathname : `${location.pathname}?atlas=${a.id}`;
+    link.textContent = a.name;
+    if (a.id === META.id) link.setAttribute('aria-current', 'page');
+    nav.appendChild(link);
+  });
+  document.querySelector('.brand').appendChild(nav);
+}
+
 export function init() {
+  buildAtlasChrome();
   initPlexus(viewHandlers);
   initLimb(viewHandlers);
   view3d.init(viewHandlers);

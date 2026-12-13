@@ -1,10 +1,8 @@
-// 右侧上肢窗格：图（SVG 示意图，「肌肉」页有网格时换成 limb3d.js 的 3D 模型）+ 标题 + 下方摘要。
+// 右侧肢体窗格：图（SVG 示意图，「肌肉」页有网格时换成 limb3d.js 的 3D 模型）+ 标题 + 下方摘要。
 // 每次刷新先用 limbView() 算出「每个分区什么状态、标题和摘要写什么」，再分别画到 SVG、3D 模型和摘要上，
 // 三处用同一份结果，说法不会不一致。
-// SVG：前面观画一遍，后面观是它的水平镜像；分区被轮廓裁剪。
-import { PlexusModel } from './model.js';
-import { LIMB_W, LIMB_ARM, LIMB_TORSO, LIMB_TORSO_EDGE, LIMB_MARKS, LIMB_ZONES } from './data/limb.js';
-import { nodeMap } from './data/nodes.js';
+// SVG：各视图的轮廓和分区来自数据包的 LIMB（后面观通常是前面观的水平镜像）；分区被所在视图的轮廓裁剪。
+import { PlexusModel, LIMB, LIMB_ZONES, nodeMap, META } from './atlas.js';
 import { state, zonePicking } from './state.js';
 import { createSvgEl } from './plexus2d.js';
 import { lesionDigest } from './inspector.js';
@@ -38,6 +36,9 @@ const use3d = () => state.limbMode === 'motor' && l3State === 'ok';
 let on = {};
 export function initLimb(handlers) {
   on = handlers;
+  document.querySelector('.limb-title').textContent = LIMB.title;
+  document.getElementById('splitter').setAttribute('aria-label', `调整${META.limbWord}宽度`);
+  limbSvg.setAttribute('viewBox', `0 0 ${LIMB.viewBox[0]} ${LIMB.viewBox[1]}`);
   limb3d.init(l3Box, {
     onZoneClick: id => on.onZoneClick(id),
     onHover: id => {
@@ -111,7 +112,7 @@ function lesionView(ctx) {
   const dg = lesionDigest(ctx);
   const rows = [];
   if (state.limbMode === 'dermatome' && !ctx.dermatomal) {
-    rows.push({ key: '提示', text: '束及周围神经损伤不按皮节分布，请切到「皮区」。' });
+    rows.push({ key: '提示', text: META.dermatomeHint });
   } else {
     const word = state.limbMode === 'motor' ? '瘫痪' : '感觉缺失';
     if (full.length) rows.push({ key: word, cls: 'full', chips: chips(full, 'lesion', { locate: true }) });
@@ -154,7 +155,7 @@ function browseView(ctx) {
   const inMode = id => PlexusModel.zone(id).kind === state.limbMode;
   const status = new Map();
 
-  // 从上肢图选中了一个肌肉/皮区
+  // 从肢体图选中了一个肌肉/皮区
   if (ctx.zoneId) {
     const z = PlexusModel.zone(ctx.zoneId);
     if (inMode(ctx.zoneId)) status.set(ctx.zoneId, activeCls);
@@ -248,29 +249,25 @@ function renderSvg() {
   limbSvg.innerHTML = '';
 
   const defs = createSvgEl('defs');
-  const clip = createSvgEl('clipPath', { id: 'limbClip' });
-  clip.appendChild(createSvgEl('path', { d: LIMB_TORSO }));
-  clip.appendChild(createSvgEl('path', { d: LIMB_ARM }));
-  defs.appendChild(clip);
   limbSvg.appendChild(defs);
-
-  [['前面观', 110], ['后面观', LIMB_W - 110]].forEach(([txt, x]) => {
-    const t = createSvgEl('text', { x, y: 15, 'text-anchor': 'middle', class: 'limb-view-title' });
-    t.textContent = txt;
-    limbSvg.appendChild(t);
-  });
-
   const labelLayer = createSvgEl('g');
   const big = state.limbMode === 'dermatome';
 
-  ['a', 'p'].forEach(v => {
-    const flip = v === 'p';
-    const fx = x => flip ? LIMB_W - x : x;
-    const g = createSvgEl('g', flip ? { transform: `translate(${LIMB_W},0) scale(-1,1)` } : {});
-    g.appendChild(createSvgEl('path', { d: LIMB_TORSO, class: 'limb-fill' }));
-    g.appendChild(createSvgEl('path', { d: LIMB_ARM, class: 'limb-fill' }));
+  LIMB.views.forEach(({ v, title, titleX, titleY = 15, mirror, fill, contour, marks }) => {
+    const t = createSvgEl('text', { x: titleX, y: titleY, 'text-anchor': 'middle', class: 'limb-view-title' });
+    t.textContent = title;
+    limbSvg.appendChild(t);
 
-    const zoneLayer = createSvgEl('g', { 'clip-path': 'url(#limbClip)' });
+    const clip = createSvgEl('clipPath', { id: `limbClip-${v}` });
+    fill.forEach(d => clip.appendChild(createSvgEl('path', { d })));
+    defs.appendChild(clip);
+
+    const flip = mirror != null;
+    const fx = x => flip ? mirror - x : x;
+    const g = createSvgEl('g', flip ? { transform: `translate(${mirror},0) scale(-1,1)` } : {});
+    fill.forEach(d => g.appendChild(createSvgEl('path', { d, class: 'limb-fill' })));
+
+    const zoneLayer = createSvgEl('g', { 'clip-path': `url(#limbClip-${v})` });
     LIMB_ZONES[state.limbMode].filter(z => z.v === v).forEach(z => {
       const p = createSvgEl('path', { d: z.d, class: 'zone-shape', 'data-zone': z.id });
       p.addEventListener('click', () => on.onZoneClick(z.id));
@@ -300,19 +297,20 @@ function renderSvg() {
     });
     g.appendChild(zoneLayer);
 
-    g.appendChild(createSvgEl('path', { d: LIMB_ARM + ' ' + LIMB_TORSO_EDGE, class: 'limb-contour' }));
-    if (state.limbMode === 'motor') g.appendChild(createSvgEl('path', { d: LIMB_MARKS[v], class: 'limb-mark' }));
+    g.appendChild(createSvgEl('path', { d: contour, class: 'limb-contour' }));
+    if (state.limbMode === 'motor' && marks) g.appendChild(createSvgEl('path', { d: marks, class: 'limb-mark' }));
     limbSvg.appendChild(g);
   });
 
   limbSvg.appendChild(labelLayer);
 }
 
-// 没有网格的肌肉（现在只在补充网格包加载失败时出现，即背阔肌）：在 3D 图下方放文字按钮
+// 没有网格的肌肉（臂丛只在补充网格包加载失败时出现，即背阔肌）：在 3D 图下方放文字按钮
 function renderExtras() {
   l3Extra.innerHTML = '';
   if (!use3d()) return;
-  LIMB_ZONES.motor.filter(z => !limb3d.has(z.id) && z.v === 'p').forEach(z => {
+  const seen = new Set();
+  LIMB_ZONES.motor.filter(z => !limb3d.has(z.id) && !seen.has(z.id) && seen.add(z.id)).forEach(z => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'mini-chip';

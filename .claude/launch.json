@@ -1,7 +1,32 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "atlas", "runtimeExecutable": "python3", "runtimeArgs": ["serve.py", "8765"], "port": 8765 },
-    { "name": "atlas-alt", "runtimeExecutable": "python3", "runtimeArgs": ["serve.py", "8766"], "port": 8766 }
+    {
+      "name": "atlas",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "serve.py",
+        "8765"
+      ],
+      "port": 8765
+    },
+    {
+      "name": "atlas-alt",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "serve.py",
+        "8766"
+      ],
+      "port": 8766
+    },
+    {
+      "name": "usb",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "神经丛图谱-U盘版/serve.py",
+        "8767"
+      ],
+      "port": 8767
+    }
   ]
 }

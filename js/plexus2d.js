@@ -1,6 +1,5 @@
 // 左侧 2D 通路图：一次性画出节点和连线，之后只切换 class。
-import { PlexusModel } from './model.js';
-import { STAGES, NODES, EDGES, nodeMap } from './data/nodes.js';
+import { PlexusModel, STAGES, NODES, EDGES, STAGE_NAMES, nodeMap } from './atlas.js';
 import { state, labelsHidden } from './state.js';
 import { sweep, columnsIn } from './motion.js';
 
@@ -18,9 +17,9 @@ export function createSvgEl(tag, attrs = {}) {
 }
 
 const isSmall = n => n.stage === 'collateral' || n.stage === 'subbranch';
-// 动效排序用的列号；旁支按其起点所在列算
+// 动效排序用的列号：节点可用 col 指定，否则按层级；旁支按其起点所在列算
 const COL = { root: 0, trunk: 1, division: 2, cord: 3, branch: 4, subbranch: 5 };
-const colOf = id => COL[nodeMap[id].stage] ?? 0;
+const colOf = id => nodeMap[id].col ?? COL[nodeMap[id].stage] ?? 0;
 // 根和股的第二行与列标题、颜色重复，不再画
 const showSub = n => n.stage !== 'root' && n.stage !== 'division';
 const shortLabel = n => n.stage === 'root' ? n.label.replace(' 神经根', '') : n.label;
@@ -132,7 +131,7 @@ export function renderPlexusSVG() {
 
     if (twoLines) {
       const sub = createSvgEl('text', { x: n.x, y: n.y + (small ? 11 : 13), 'text-anchor': 'middle', class: 'node-sub' });
-      sub.textContent = small ? (hideLabel ? '分支' : PlexusModel.segLabel(n.id)) : (hideLabel ? n.stage.toUpperCase() : n.sub);
+      sub.textContent = small ? (hideLabel ? '分支' : PlexusModel.segLabel(n.id)) : (hideLabel ? STAGE_NAMES[n.stage] : n.sub);
       g.appendChild(sub);
     }
 

@@ -1,6 +1,6 @@
 # 由 Z-Anatomy 生成 3D 解剖视图的数据
 
-输出是 `assets/plexus/`，按 CC BY-SA 4.0 发布，见该目录的 `LICENSE.md`。已生成的文件随仓库提供，只有更新数据时才需要重跑。
+输出是 `assets/plexus/`（臂丛）和 `assets/lumbosacral-plexus/`（腰骶丛），按 CC BY-SA 4.0 发布，见各目录的 `LICENSE.md`。已生成的文件随仓库提供，只有更新数据时才需要重跑。
 
 ## 准备
 
@@ -15,7 +15,7 @@ mkdir -p raw/z-anatomy && curl -fL -o raw/z-anatomy/Z-Anatomy.zip https://raw.gi
 unzip -q raw/z-anatomy/Z-Anatomy.zip -d raw/z-anatomy/src
 ```
 
-- `assets/limb/` 已生成（BodyParts3D 骨骼，用作配准目标）。
+- `assets/limb/`、`assets/lower-limb/` 已生成（BodyParts3D 骨骼，用作配准目标）。
 
 `raw/` 已被 git 忽略。Blender 一律用 `--disable-autoexec` 运行，不执行 `.blend` 里内嵌的脚本，也不安装压缩包里的插件。
 
@@ -27,13 +27,19 @@ unzip -q raw/z-anatomy/Z-Anatomy.zip -d raw/z-anatomy/src
 blender -b --disable-autoexec raw/z-anatomy/src/Z-Anatomy/Startup.blend --python tools/zanatomy/curves.py -- raw/z-anatomy
 ```
 
+腰骶丛写到 `raw/z-anatomy/lumbosacral/`：
+
+```bash
+blender -b --disable-autoexec raw/z-anatomy/src/Z-Anatomy/Startup.blend --python tools/zanatomy/curves.py -- raw/z-anatomy/lumbosacral lumbosacral
+```
+
 2. 把 Z-Anatomy 骨骼配准到 BodyParts3D 骨骼，写出 `raw/z-anatomy/align.json`，并打印每块骨的残差：
 
 ```bash
-node tools/zanatomy/align.mjs raw/z-anatomy/bones.json raw/z-anatomy/align.json
+node tools/zanatomy/align.mjs brachial   # 腰骶丛：lumbosacral
 ```
 
-3. 按本页的节点拆分走行、补画缺失段落，写出 `assets/plexus/`：
+3. 按本页的节点拆分走行、补画缺失段落，写出 `assets/plexus/`（腰骶丛：`npm run build:lumbosacral3d`，写出 `assets/lumbosacral-plexus/`）：
 
 ```bash
 npm run build:plexus
@@ -45,6 +51,16 @@ npm run build:plexus
 npm test
 ```
 
+腰骶丛损伤标记的高度取自 Z-Anatomy 骨骼上的标志点。要重算，先导出标志点，再列出换算后的高度，对照 `js/atlases/lumbosacral/lesion-sites.js` 的注释：
+
+```bash
+blender -b --disable-autoexec raw/z-anatomy/src/Z-Anatomy/Startup.blend --python tools/zanatomy/landmarks.py -- raw/z-anatomy/lumbosacral
+```
+
+```bash
+node tools/zanatomy/build-lumbosacral3d.mjs --landmarks
+```
+
 `inspect.py` 不在主流程里。Z-Anatomy 更新、对象改名时，用它列出相关对象的名称和三角形数：
 
 ```bash
@@ -52,6 +68,9 @@ blender -b --disable-autoexec raw/z-anatomy/src/Z-Anatomy/Startup.blend --python
 ```
 
 ## 补画与调整
+
+腰骶丛的补画见 `build-lumbosacral3d.mjs` 开头的注释和 `assets/lumbosacral-plexus/LICENSE.md`：周围神经走行可用，丛内各神经的根支与节段对不上，所以「根 → 神经」的连接全部补画。
+
 
 Z-Anatomy 的臂丛在锁骨下段很粗糙，有以下几类问题：
 

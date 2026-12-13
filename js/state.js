@@ -1,7 +1,6 @@
 // 页面的交互状态，以及只读状态的几个判断。各模块改完 state 之后由 app.updateUI() 统一刷新画面。
 // 不在这里的只有纯渲染缓存（上一次画了什么、动效播到哪），它们留在各自的视图模块里。
-import { PlexusModel } from './model.js';
-import { nodeMap } from './data/nodes.js';
+import { PlexusModel, nodeMap } from './atlas.js';
 
 // isolate：选中或损伤时只显示相关通路与肌肉（自测、手动切断时不隔离）
 export const DEFAULT_3D = { artery: true, bones: true, muscles: false, labels: true, auto: false, isolate: true };

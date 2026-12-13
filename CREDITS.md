@@ -14,6 +14,10 @@
   - 把尺神经和臂、前臂内侧皮神经的上臂近段移到肱动脉内侧。
 
   完整清单见 `assets/plexus/LICENSE.md`，生成脚本见 `tools/zanatomy/`。
+- **腰骶丛图谱 3D 解剖视图的神经与动脉走行、T12–L3 椎骨网格**（`assets/lumbosacral-plexus/`）
+  同样来自 Z-Anatomy，署名和许可证同上一条（CC BY-SA 4.0）。
+  改动：取中心线，配准到右下肢 BodyParts3D 骨骼（小腿、足另配）；全部「根 → 神经」的连接、
+  臀下神经、腰大肌肌支为补画；腰骶干用 Z-Anatomy 坐骨神经的盆内段表示。完整清单见 `assets/lumbosacral-plexus/LICENSE.md`。
 - **右上肢「肌肉」页与 3D 解剖视图的骨骼、肌肉网格**（`assets/limb/meshes.bin`、`meshes.json`）
   来自 [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html) 4.0（`isa_BP3D_4.0_obj_99`）。
   署名：BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International。
@@ -22,7 +26,11 @@
   改动：只取右上肢的肌肉、骨骼和第 1–9 肋；焊接重复顶点；把合并的蚓状肌拆成 4 条；
   按本页的运动靶区归并部件；坐标换成 Y 向上、单位 cm，并量化为 16 位整数。生成脚本见 `tools/build-limb-meshes.mjs`。
   BodyParts3D 4.0 没有背阔肌：「肌肉」页和 3D 解剖视图都用 Z-Anatomy 的背阔肌（见上一条）。
-- **部分病例定位题**（`js/data/quiz.js` 的 `CASES`）
+- **右下肢「肌肉」页的骨骼、肌肉网格**（`assets/lower-limb/meshes.bin`、`meshes.json`）
+  同样来自 BodyParts3D 4.0，署名和许可证同上一条。
+  改动：只取右下肢的肌肉、骨骼和骶骨、第 4–5 腰椎；焊接重复顶点；按腰骶丛图谱的运动靶区归并部件；
+  坐标换算和量化同上一条。生成脚本同上（`--atlas lumbosacral`）。
+- **部分病例定位题**（`js/atlases/brachial/quiz.js` 的 `CASES`）
   改编自 [rjg/brachialplexus](https://github.com/rjg/brachialplexus) 的 `Brachial Plexus Data.txt`，MIT 许可证。
   改动：译为中文、改写题干，修正了原第 9 例（把屈肘无力归于后束），并补充了多例。
 
@@ -37,4 +45,4 @@
 
 ## 免责声明
 
-仅供解剖学习，不用于临床诊断。节段按常用教材取值，教材之间、个体之间常相差约一个节段；3D 解剖视图的神经走行来自 Z-Anatomy 图谱模型，其中束段等少数段落是按解剖关系补画的，并非扫描数据；骨骼、肌肉网格来自 BodyParts3D 的成年男性参考模型，个体之间会有差异。
+仅供解剖学习，不用于临床诊断。节段按常用教材取值，教材之间、个体之间常相差约一个节段；3D 解剖视图的神经走行来自 Z-Anatomy 图谱模型，其中臂丛的束段、腰骶丛内的连接等段落是按解剖关系补画的，并非扫描数据；骨骼、肌肉网格来自 BodyParts3D 的成年男性参考模型，个体之间会有差异。

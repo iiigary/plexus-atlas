@@ -1,20 +1,23 @@
 // 本机保存：做题记录与界面偏好。localStorage 不可用（隐私模式、预览环境）时静默退化为只在内存里。
-const KEY = 'bp-atlas:v1';
+// 界面偏好（主题、面板宽度等）各图谱共用，存在 PREFS_KEY；做题记录按图谱分开，存在 META.storeKey。
+// 臂丛的两者是同一个键（沿用最初的键名），所以已有的记录和偏好都不丢。
+import { META } from './atlas.js';
 
-function load() {
-  try {
-    const raw = localStorage.getItem(KEY);
-    const data = raw ? JSON.parse(raw) : {};
-    return { results: data.results || {}, prefs: data.prefs || {} };
-  } catch (err) {
-    return { results: {}, prefs: {} };
-  }
+const PREFS_KEY = 'bp-atlas:v1';
+
+function read(key) {
+  try { return JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch (err) { return {}; }
 }
 
-const data = load();
+const data = { results: read(META.storeKey).results || {}, prefs: read(PREFS_KEY).prefs || {} };
+
+function write(key, patch) {
+  try { localStorage.setItem(key, JSON.stringify({ ...read(key), ...patch })); } catch (err) { /* 存不了就算了 */ }
+}
 
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (err) { /* 存不了就算了 */ }
+  write(META.storeKey, { results: data.results });
+  write(PREFS_KEY, { prefs: data.prefs });
 }
 
 export const store = {

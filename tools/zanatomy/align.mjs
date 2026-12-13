@@ -1,20 +1,42 @@
 #!/usr/bin/env node
-// 把 Z-Anatomy 骨骼配准到 assets/limb/meshes.bin（BodyParts3D）里的同名骨骼，并报告逐骨残差。
-// 尺度由表面积比确定，旋转平移用锁骨、肩胛骨、肱骨、第 1 肋做双向最近点 ICP；桡尺骨不参与，用来检验姿势是否一致。
+// 把 Z-Anatomy 骨骼配准到应用肢体网格（BodyParts3D）里的同名骨骼，并报告逐骨残差。
+// 尺度由表面积比确定，旋转平移用 FIT 里的骨骼做双向最近点 ICP；其余骨骼不参与，用来检验姿势是否一致。
+//   臂丛：锁骨、肩胛骨、肱骨、第 1 肋参与，桡尺骨检验；
+//   腰骶丛：髋骨、骶骨、股骨、第 5 腰椎参与，胫腓骨、第 4 腰椎、距骨、跟骨检验。
 // 输入：curves.py 写出的 bones.json（three 坐标：Y 上、Z 前，单位 cm）。
 // 输出：相似变换（s, R, t）把 Z-Anatomy → 应用网格坐标。
-// 用法：node tools/zanatomy/align.mjs raw/z-anatomy/bones.json raw/z-anatomy/align.json
+// 用法：node tools/zanatomy/align.mjs [brachial|lumbosacral]
 import fs from 'node:fs';
 
-const [zaFile = 'raw/z-anatomy/bones.json', outFile = 'raw/z-anatomy/align.json'] = process.argv.slice(2);
-const PAIRS = { // BodyParts3D 名 → Z-Anatomy 名（.r）
-  'right clavicle': 'Clavicle.r', 'right scapula': 'Scapula.r', 'right humerus': 'Humerus.r',
-  'right radius': 'Radius.r', 'right ulna': 'Ulna.r', 'right first rib': 'First rib.r',
+const CONFIGS = {
+  brachial: {
+    raw: 'raw/z-anatomy', mesh: 'assets/limb/meshes',
+    pairs: { // BodyParts3D 名 → Z-Anatomy 名
+      'right clavicle': 'Clavicle.r', 'right scapula': 'Scapula.r', 'right humerus': 'Humerus.r',
+      'right radius': 'Radius.r', 'right ulna': 'Ulna.r', 'right first rib': 'First rib.r',
+    },
+    fit: ['right clavicle', 'right scapula', 'right humerus', 'right first rib'],
+  },
+  lumbosacral: {
+    raw: 'raw/z-anatomy/lumbosacral', mesh: 'assets/lower-limb/meshes',
+    pairs: {
+      'right hip bone': 'Hip bone.r', 'sacrum': 'Sacrum', 'right femur': 'Femur.r', 'fifth lumbar vertebra': 'Vertebra L5',
+      'fourth lumbar vertebra': 'Vertebra L4', 'right tibia': 'Tibia.r', 'right fibula': 'Fibula.r', 'right patella': 'Patella.r',
+      'right talus': 'Talus.r', 'right calcaneus': 'Calcaneus.r',
+    },
+    fit: ['right hip bone', 'sacrum', 'right femur', 'fifth lumbar vertebra'],
+    // 两套数据的膝、踝姿势略有不同，小腿和足各配一个变换（尺度沿用主变换），build 时在膝、踝附近过渡
+    segments: { leg: ['right tibia', 'right fibula', 'right patella'], foot: ['right talus', 'right calcaneus'] },
+  },
 };
+const CFG = CONFIGS[process.argv[2] || 'brachial'];
+if (!CFG) throw new Error(`未知图谱：${process.argv[2]}`);
+const zaFile = `${CFG.raw}/bones.json`, outFile = `${CFG.raw}/align.json`;
+const PAIRS = CFG.pairs;
 
 // ---- 读应用里的骨骼 ----
-const meta = JSON.parse(fs.readFileSync('assets/limb/meshes.json', 'utf8'));
-const bin = fs.readFileSync('assets/limb/meshes.bin');
+const meta = JSON.parse(fs.readFileSync(`${CFG.mesh}.json`, 'utf8'));
+const bin = fs.readFileSync(`${CFG.mesh}.bin`);
 const buf = bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength);
 function appMesh(key) {
   const p = meta.parts.find(q => q.key === key);
@@ -125,35 +147,46 @@ for (const [bk, zk] of Object.entries(PAIRS)) {
   const as = areaStats(am), zs = areaStats(zmesh);
   bones.push({ bk, zk, am, zm: zmesh, as, zs, aS: sample(am, as, 1500, 7), zS: sample(zmesh, zs, 1500, 11) });
 }
-// 尺度由表面积比确定（ICP 单向最近点会把尺度压小）；配准只用肩带骨，前臂另行报告
-const FIT = new Set(['right clavicle', 'right scapula', 'right humerus', 'right first rib']);
+// 尺度由表面积比确定（ICP 单向最近点会把尺度压小）；只用 FIT 里的骨骼配准，其余另行报告
+const FIT = new Set(CFG.fit);
 const fit = bones.filter(b => FIT.has(b.bk));
 const S0 = Math.sqrt(fit.reduce((a, b) => a + b.as.area, 0) / fit.reduce((a, b) => a + b.zs.area, 0));
 let X = umeyama(fit.map(b => b.zs.c), fit.map(b => b.as.c), fit.map(b => Math.sqrt(b.as.area)), S0);
 
 // ICP 精配（双向最近点，同名骨骼内部）
 const grids = bones.map(b => grid(b.aS, 1));
-const inv = ({ s, R, t }) => { const Rt = T(R); const ti = Rt.map(r => -(r[0] * t[0] + r[1] * t[1] + r[2] * t[2]) / s); return { s: 1 / s, R: Rt, t: ti }; };
-for (let it = 0; it < 40; it++) {
-  const src = [], dst = [];
-  const Xi = inv(X);
-  bones.forEach((b, bi) => {
-    if (!FIT.has(b.bk)) return;
-    const zt = b.zS.map(p => apply(X, p)), zg = grid(zt, 1);
-    b.zS.forEach((p, k) => { const n = grids[bi].nearest(zt[k]); if (n.i >= 0) { src.push(p); dst.push(b.aS[n.i]); } });
-    b.aS.forEach(q => { const n = zg.nearest(q); if (n.i >= 0) { src.push(b.zS[n.i]); dst.push(q); } });
-  });
-  X = umeyama(src, dst, undefined, S0);
+function icp(X, fitSet) {
+  for (let it = 0; it < 40; it++) {
+    const src = [], dst = [];
+    bones.forEach((b, bi) => {
+      if (!fitSet.has(b.bk)) return;
+      const zt = b.zS.map(p => apply(X, p)), zg = grid(zt, 1);
+      b.zS.forEach((p, k) => { const n = grids[bi].nearest(zt[k]); if (n.i >= 0) { src.push(p); dst.push(b.aS[n.i]); } });
+      b.aS.forEach(q => { const n = zg.nearest(q); if (n.i >= 0) { src.push(b.zS[n.i]); dst.push(q); } });
+    });
+    X = umeyama(src, dst, undefined, S0);
+  }
+  return X;
+}
+X = icp(X, FIT);
+const segments = {}, segOf = {};
+for (const [name, list] of Object.entries(CFG.segments || {})) {
+  const set = new Set(list);
+  const Y = icp(X, set);
+  segments[name] = { s: Y.s, R: Y.R, t: Y.t };
+  list.forEach(k => { segOf[k] = { name, X: Y }; });
 }
 const report = bones.map((b, bi) => {
-  const zt = b.zS.map(p => apply(X, p)), zg = grid(zt, 1);
+  const Xb = segOf[b.bk] ? segOf[b.bk].X : X;
+  const zt = b.zS.map(p => apply(Xb, p)), zg = grid(zt, 1);
   const ds = [...zt.map(q => grids[bi].nearest(q).d), ...b.aS.map(q => zg.nearest(q).d)].sort((a, c) => a - c);
-  const ca = apply(X, b.zs.c), cb = b.as.c;
-  return { bone: b.bk, used: FIT.has(b.bk), meanSurf_cm: +(ds.reduce((a, c) => a + c, 0) / ds.length).toFixed(2),
+  const ca = apply(Xb, b.zs.c), cb = b.as.c;
+  return { bone: b.bk, used: FIT.has(b.bk) ? 'main' : segOf[b.bk] ? segOf[b.bk].name : '', meanSurf_cm: +(ds.reduce((a, c) => a + c, 0) / ds.length).toFixed(2),
     p90Surf_cm: +ds[Math.floor(ds.length * 0.9)].toFixed(2), centroidGap_cm: +Math.hypot(...ca.map((x, k) => x - cb[k])).toFixed(2),
     areaRatio: +(b.zs.area * X.s * X.s / b.as.area).toFixed(3) };
 });
 console.table(report);
+for (const [name, Y] of Object.entries(segments)) console.log(name, 'translate', Y.t.map(v => v.toFixed(2)).join(', '));
 console.log('scale', X.s.toFixed(4), 'translate', X.t.map(v => v.toFixed(2)).join(', '));
-fs.writeFileSync(outFile, JSON.stringify({ s: X.s, R: X.R, t: X.t, report }, null, 1));
+fs.writeFileSync(outFile, JSON.stringify({ s: X.s, R: X.R, t: X.t, segments, report }, null, 1));
 console.log('WROTE', outFile);

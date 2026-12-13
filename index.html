@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>臂丛神经联动可视化 | Brachial Plexus Atlas</title>
+<title>神经丛图谱 | Plexus Atlas</title>
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/extra.css">
 <link rel="stylesheet" href="css/limb3d.css">
@@ -16,7 +16,7 @@
     <div class="brand">
       <div class="brand-badge">BP</div>
       <div>
-        <h1>臂丛神经图谱</h1>
+        <h1>神经丛图谱</h1>
       </div>
     </div>
     <div class="search" id="search">
@@ -93,14 +93,7 @@
         </div>
         <div class="lesion-bar">
           <span class="lesion-label">损伤模拟</span>
-          <button class="pill" data-lesion="erb" title="上臂丛损伤（C5–C6）· Erb 麻痹、侍者小费手 · 1；← → 换部位">上臂丛</button>
-          <button class="pill" data-lesion="klumpke" title="下臂丛损伤（C8–T1）· Klumpke 麻痹 · 2">下臂丛</button>
-          <button class="pill" data-lesion="radial" title="桡神经损伤 · 垂腕或垂指，视部位而定 · 3">桡神经</button>
-          <button class="pill" data-lesion="median" title="正中神经损伤 · 猿手、祝福手、OK 征异常，视部位而定 · 4">正中神经</button>
-          <button class="pill" data-lesion="ulnar" title="尺神经损伤 · 爪形手 · 5">尺神经</button>
-          <button class="pill" data-lesion="axillary" title="腋神经损伤 · 方肩 · 6">腋神经</button>
-          <button class="pill" data-lesion="long_thoracic" title="胸长神经损伤 · 翼状肩胛 · 7">胸长神经</button>
-          <button class="pill" data-lesion="musculocutaneous" title="肌皮神经损伤 · 屈肘、旋后无力，或只有前臂外侧麻木，视部位而定 · 8">肌皮神经</button>
+          <!-- 各损伤预设的按钮由 app.js 按当前图谱的 META.lesionBar 生成，插在下面的分隔线之前 -->
           <span class="tool-sep" aria-hidden="true"></span>
           <button class="pill pill-cut" id="btnCut" title="手动切断：点通路图上任意结构，可切多处 · X">✂ 手动切断</button>
         </div>
@@ -119,11 +112,7 @@
           <div class="hud-group" id="camPresets">
             <button class="hud-pill hud-focus" id="btnFocus3d" title="把镜头对准当前选中或受损的结构 · F" disabled>聚焦当前</button>
             <span class="hud-sep" aria-hidden="true"></span>
-            <button class="hud-pill active" data-cam="front" title="恢复总览（前面观）">总览</button>
-            <button class="hud-pill" data-cam="top" title="看前后束">俯视</button>
-            <button class="hud-pill" data-cam="lateral">外侧</button>
-            <button class="hud-pill" data-cam="back">后面</button>
-            <button class="hud-pill" data-cam="arm">全臂</button>
+            <!-- 预设视角按钮由 js/view3d.js 按图谱生成 -->
           </div>
           <div class="hud-group" id="sceneToggles">
             <button class="hud-pill" data-toggle="artery">动脉</button>
@@ -134,7 +123,7 @@
             <button class="hud-pill" data-toggle="auto">旋转</button>
           </div>
         </div>
-        <div class="hud-bottom" id="hud3dCaption">真实走行（束段为补画）· 拖动旋转 · 滚轮缩放 · 右键平移</div>
+        <div class="hud-bottom" id="hud3dCaption"></div>
         <div class="hud-fallback is-hidden" id="hud3dFallback">此浏览器无法创建 WebGL，3D 视图不可用。</div>
       </div>
 
@@ -144,8 +133,8 @@
           <button class="chip-btn active" id="btnCollaterals" title="显示旁支 · C">旁支</button>
         </div>
         <div class="legend">
-          <span class="legend-item"><span class="swatch" style="background:var(--ant-color)"></span>前股·屈肌</span>
-          <span class="legend-item"><span class="swatch" style="background:var(--post-color)"></span>后股·伸肌</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--ant-color)"></span><span id="legendAnt">前股·屈肌</span></span>
+          <span class="legend-item"><span class="swatch" style="background:var(--post-color)"></span><span id="legendPost">后股·伸肌</span></span>
           <span class="legend-item"><span class="swatch" style="background:var(--accent)"></span>选中通路</span>
           <span class="legend-item"><span class="swatch" style="background:var(--lesion-color)"></span>受累</span>
           <span class="legend-item"><span class="swatch dashed"></span>部分</span>
@@ -155,7 +144,7 @@
     </section>
 
     <div class="splitter" id="splitter" role="separator" aria-orientation="vertical" tabindex="0"
-      title="拖动调整两侧宽度 · 双击恢复默认" aria-label="调整上肢图宽度"></div>
+      title="拖动调整两侧宽度 · 双击恢复默认" aria-label="调整肢体图宽度"></div>
 
     <!-- 侧窗格：上肢联动图 -->
     <section class="limb-pane">

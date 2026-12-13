@@ -1,7 +1,6 @@
 // 高亮上下文：把 state（选了什么、切了什么）翻译成「哪些节点、连线、靶区要怎么显示」。
 // 2D 通路图、上肢图、3D 视图、检查器都只读这一份。全部来自 PlexusModel 的纤维路由，不按图的连通性推断。
-import { PlexusModel } from './model.js';
-import { nodeMap } from './data/nodes.js';
+import { PlexusModel, nodeMap } from './atlas.js';
 import { state } from './state.js';
 
 /**

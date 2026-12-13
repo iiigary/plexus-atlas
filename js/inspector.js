@@ -1,9 +1,6 @@
-// 底部详情栏（检查器）：当前结构或损伤的文字说明、查体卡片，以及上肢图下方用的一句话损伤摘要。
-// 文字全部取自模型和 js/data/ 里的现有内容，不另写一份事实。
-import { PlexusModel } from './model.js';
-import { nodeMap, SPATIAL, STAGE_NAMES } from './data/nodes.js';
-import { LESIONS } from './data/lesions.js';
-import { CLINICAL } from './data/clinical.js';
+// 底部详情栏（检查器）：当前结构或损伤的文字说明、查体卡片，以及肢体图下方用的一句话损伤摘要。
+// 文字全部取自模型和当前图谱数据包（js/atlases/）里的现有内容，不另写一份事实。
+import { PlexusModel, nodeMap, SPATIAL, STAGE_NAMES, LESIONS, CLINICAL, META } from './atlas.js';
 import { state } from './state.js';
 import { store } from './store.js';
 import { riseIn } from './motion.js';
@@ -34,7 +31,7 @@ function trackLesion(ctx) {
   lesionCur = { key: ctx.key, level: ctx.level, levelName: ctx.levelName, severity: ctx.severity };
 }
 
-// 当前损伤的一句话摘要，供上肢图下方显示：部位、体征、原因、与上一个部位相比的变化
+// 当前损伤的一句话摘要，供肢体图下方显示：部位、体征、原因、与上一个部位相比的变化
 export function lesionDigest(ctx) {
   const out = { site: '', sign: '', why: '', diff: '' };
   if (state.lesionKey) {
@@ -52,7 +49,7 @@ export function lesionDigest(ctx) {
   } else if (ctx.spared.length) {
     out.why = '「保留」的分支在损伤平面的近端已经从主干分出，所以不受影响。';
   } else if (ctx.preganglionic) {
-    out.why = '根部（节前）损伤：直接从神经根发出的旁支也一并受累。';
+    out.why = META.rootWhy;
   } else if ([...ctx.severity.values()].includes('partial')) {
     out.why = '「部分」= 这块肌肉或皮区还有别的节段或神经供应，只断了其中一部分。';
   }
@@ -86,24 +83,20 @@ function setText(f) {
 
 function renderLesion(ctx) {
   const tags = $('dTags');
-  const plexusTags = !ctx.isNerve
-    ? `<span class="tag">${ctx.preganglionic ? '节前（根性）损伤' : '节后损伤'}</span><span class="tag">Horner 征：${ctx.horner ? '有' : '无'}</span>`
-    : '';
+  const plexusTags = !ctx.isNerve ? META.plexusTags(ctx).map(t => `<span class="tag">${t}</span>`).join('') : '';
   if (state.lesionKey) {
     const L = LESIONS[state.lesionKey];
     const T = L.levels[ctx.level];
-    // 部位已在部位条和节段说明里，这里只留节前/节后与 Horner
+    // 部位已在部位条和节段说明里，这里只留判断性的标签（如节前/节后、Horner 征）
     tags.innerHTML = plexusTags;
     // 标题同时写出类别和部位，如「桡神经损伤 · 骨间后神经」
     setText({ dTitle: `${L.title} · ${ctx.levelName}`, dSub: L.sub, dSegments: T.segments, dMotor: T.motor, dSensory: T.sensory, dClinical: T.clinical, dSpatial: L.spatial });
   } else {
     const cuts = [...ctx.marked];
     const s = lesionSummary(ctx);
-    const notes = [];
-    if (ctx.horner) notes.push('T1 根在发出白交通支之前受损，伴同侧 Horner 综合征。');
-    if (ctx.preganglionic) notes.push('全部切断点都在根部，按根性撕脱（节前）演示：麻木区的感觉神经动作电位保留，不能自行恢复。根部附近的节后断裂也会有同样的瘫痪范围，要靠肌电图和影像区分。');
+    const notes = META.cutNotes(ctx);
     if (ctx.spared.length) notes.push(`同一神经上未受累的分支：${s.spared}。`);
-    if (!notes.length) notes.push('切断点都在节后（干、股、束或周围神经）。');
+    if (!notes.length) notes.push(META.cutNotesNone);
     // 切断点已在标题和节段里列出，标签只留判断性信息
     tags.innerHTML = (ctx.isCut && state.quizMode ? '<span class="tag lesion">答案演示</span>' : '') + plexusTags;
     setText({
@@ -119,15 +112,7 @@ function renderLesion(ctx) {
 
 function renderOverview() {
   $('dTags').innerHTML = '';
-  setText({
-    dTitle: '臂丛神经',
-    dSub: 'Brachial Plexus',
-    dSegments: '由 C5–C8 及 T1 脊神经前支组成，经前、中斜角肌间隙穿出，跨越第 1 肋进入腋窝。',
-    dMotor: '前股系统（外侧束、内侧束）主要支配屈肌群；后股系统全部汇合为后束，支配伸肌群。',
-    dSensory: '皮节：C5 肩及臂外侧，C6 前臂外侧与拇指，C7 中指，C8 小指与前臂内侧远端，T1 臂内侧。',
-    dClinical: '上臂丛损伤（Erb）累及肩外展与屈肘；下臂丛损伤（Klumpke）累及手内在肌。',
-    dSpatial: '三干的后股向深面汇合于腋动脉后方形成后束；前股居于动脉前方形成外侧束与内侧束，并在动脉前方合成“M”形正中神经。',
-  });
+  setText(META.overview);
   $('dCard').classList.add('is-hidden');
 }
 

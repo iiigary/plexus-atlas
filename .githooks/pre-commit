@@ -2,6 +2,8 @@
 # 提交前跑全部校验；推送到 main 即上线，这里是唯一的关卡。
 # 启用：git config core.hooksPath .githooks
 npm test --silent || { echo "✗ npm test 未通过，提交已中止"; exit 1; }
+# 文档提到的文件必须已加入 git（含本次暂存），否则推送后线上文档指向不存在的文件
+CHECK_TRACKED=1 node tests/check-docs.mjs > /dev/null || { echo "✗ 提交已中止"; exit 1; }
 
 # 改了临床内容却没有更新文献台账时提醒（不拦截：改错别字不需要出处）
 if git diff --cached --name-only | grep -qE '^js/(atlases/[a-z]+/(clinical|lesions|lesion-sites|nodes|quiz|model)|[a-z]+/data)\.js$' \

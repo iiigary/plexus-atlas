@@ -4,7 +4,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "test": "node tests/check-model.mjs && node tests/check-brachial.mjs && node tests/check-lumbosacral.mjs && node tests/check-limb-meshes.mjs && node tests/check-plexus3d.mjs && node tests/check-suboccipital.mjs && node tests/check-pages.mjs && node tests/check-text.mjs",
+    "test": "node tests/check-model.mjs && node tests/check-brachial.mjs && node tests/check-lumbosacral.mjs && node tests/check-limb-meshes.mjs && node tests/check-plexus3d.mjs && node tests/check-suboccipital.mjs && node tests/check-pages.mjs && node tests/check-text.mjs && node tests/check-docs.mjs",
     "build:limb": "node tools/build-limb-meshes.mjs --atlas brachial --source raw/isa_BP3D_4.0_obj_99 --parts raw/isa_element_parts.txt",
     "build:lower-limb": "node tools/build-limb-meshes.mjs --atlas lumbosacral --source raw/isa_BP3D_4.0_obj_99 --parts raw/isa_element_parts.txt",
     "build:suboccipital": "node tools/build-limb-meshes.mjs --atlas suboccipital --source raw/isa_BP3D_4.0_obj_99 --parts raw/isa_element_parts.txt",

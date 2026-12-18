@@ -140,6 +140,26 @@ header {
 
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 
+/* 帮助浮层（js/help.js，各页共用）：临时浮层——实色底、细边框、轻微阴影 */
+.help-host { position: relative; }
+.help {
+  position: absolute; z-index: 40; right: 0; top: calc(100% + 8px); width: 360px; max-height: calc(100vh - 80px); overflow-y: auto;
+  padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 6px; text-align: left;
+  font-size: var(--fs-body); line-height: var(--lh-base); color: var(--text);
+  background: var(--surface); border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 4px 16px rgb(0 0 0 / .10);
+}
+.help-t { font-weight: 700; font-size: var(--fs-label); color: var(--muted); }
+.help-t + * { margin-top: -2px; }
+.help-t:not(:first-child) { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--border); }
+.help a { color: var(--accent); }
+.help-keys { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; }
+.help-keys dt { color: var(--muted); white-space: nowrap; }
+.help kbd {
+  display: inline-block; min-width: 1.6em; padding: 0 4px; text-align: center; font: inherit; font-size: var(--fs-label);
+  border: 1px solid var(--border); border-radius: 3px; color: var(--text);
+}
+@media print { .help { display: none !important; } }
+
 .btn {
   border: 1px solid transparent;
   background: transparent;

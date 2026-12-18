@@ -10,6 +10,11 @@ export { LESION_SITES } from './lesion-sites.js';
 
 export const META = {
   id: 'lumbosacral',
+  // 帮助浮层「来源与许可」一节（js/help.js 自动在最后加完整许可的链接）
+  credits: [
+    '仅供学习。3D 周围神经走行：<a href="https://github.com/Z-Anatomy/Models-of-human-anatomy" target="_blank" rel="noopener">Z-Anatomy</a>，CC BY-SA 4.0；骨骼与肌肉网格：<a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html" target="_blank" rel="noopener">BodyParts3D</a> © DBCLS，CC BY 4.0；均有修改',
+    '3D 里神经丛内「根 → 神经」的连接、臀下神经和腰大肌肌支为补画；损伤标记按骨性标志定位',
+  ],
   storeKey: 'bp-atlas:lumbosacral:v1',
   has3d: true,
   view3d: {

@@ -4,6 +4,7 @@
 // 运动页和临床页的演示用时间轴控制：可播放、暂停、拖到任意一帧，结束后停在最后一帧。
 // 网址 # 记主题、条目、姿势和时间轴位置，刷新后回到同一处。
 import { buildPageSwitch } from '../pages.js';
+import { initHelp } from '../help.js';
 import { riseIn } from '../motion.js';
 import * as scene from './scene.js';
 import { TOPICS, topicById, CAMS, REFS, MUSCLES, muscleById, RANGE, DEMOS } from './data.js';
@@ -139,6 +140,17 @@ function step(d) {
   const n = i < 0 ? (d > 0 ? 0 : items.length - 1) : i + d;
   if (n >= 0 && n < items.length) select(items[n].id);
 }
+// 翻页笔：逐条往下讲，讲完本主题进入下一主题（先停在主题总览）；往回同理
+function page(d) {
+  const items = topic().items, i = items.findIndex(c => c.id === state.item);
+  const ti = TOPICS.findIndex(t => t.id === state.topic);
+  if (d > 0) {
+    if (i < items.length - 1) step(1);
+    else if (TOPICS[ti + 1]) goTopic(TOPICS[ti + 1].id);
+  } else if (i > 0) step(-1);
+  else if (i === 0) select(null);
+  else if (TOPICS[ti - 1]) { goTopic(TOPICS[ti - 1].id); const last = topic().items.at(-1); if (last) select(last.id); }
+}
 function pick(id) {
   clearTimeout(tourTimer);
   select(id === state.item ? null : id);
@@ -205,6 +217,17 @@ function playDemo(fromStart = false) {
   tl.playing = true; tl.last = performance.now();
   syncTimeline();
   requestAnimationFrame(tick);
+}
+// ← →：跳到演示的上一个 / 下一个阶段节点（时间轴上的刻度）
+function stepStage(d) {
+  if (!tl.name) return;
+  let acc = 0;
+  const marks = [0, ...DEMOS[tl.name].map(f => (acc += f[1]))];
+  const t = d > 0 ? marks.find(m => m > tl.t + 1) : [...marks].reverse().find(m => m < tl.t - 1);
+  if (t == null) return;
+  pauseDemo();
+  seek(t);
+  writeHash();
 }
 function pauseDemo() { if (tl.playing) { tl.playing = false; syncTimeline(); writeHash(); } }
 function tick(now) {
@@ -552,11 +575,28 @@ function bind() {
     playDemo(true);
     writeHash();
   }));
-  // 帮助：再点、点别处或按 Esc 关闭；? 打开 / 关闭
-  const help = on => { $('help').classList.toggle('is-hidden', !on); $('btnHelp').setAttribute('aria-expanded', on); };
-  const helpOpen = () => !$('help').classList.contains('is-hidden');
-  $('btnHelp').addEventListener('click', e => { e.stopPropagation(); help(!helpOpen()); });
-  $('help').addEventListener('click', e => e.stopPropagation());
+  // 帮助浮层（共用模块）：按键说明与下面的 keydown 保持一致
+  initHelp({
+    button: $('btnHelp'),
+    keys: [
+      ['拖动 / 滚轮', '旋转 / 缩放'],
+      ['点编号或模型', '看详情'],
+      ['<kbd>↑</kbd> <kbd>↓</kbd>', '上一条 / 下一条'],
+      ['<kbd>←</kbd> <kbd>→</kbd>', '演示的上一阶段 / 下一阶段'],
+      ['<kbd>Shift</kbd> + <kbd>←</kbd> <kbd>→</kbd>', '切换主题'],
+      ['翻页笔', '逐条讲解，讲完一个主题进入下一个'],
+      ['<kbd>1</kbd>–<kbd>9</kbd>', '跳到对应编号'],
+      ['<kbd>空格</kbd>', '播放 / 暂停'],
+      ['<kbd>P</kbd>', '投影模式'],
+      ['<kbd>I</kbd>', '显示 / 收起信息框'],
+      ['<kbd>?</kbd>', '打开 / 关闭帮助'],
+      ['<kbd>Esc</kbd>', '取消选中'],
+    ],
+    sources: [
+      '仅供学习。模型来源：<a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html" target="_blank" rel="noopener">BodyParts3D</a> © DBCLS，CC BY 4.0，有修改',
+      '枕下神经、枕大神经为补画，位置示意；运动只画主运动',
+    ],
+  });
   // 工具行收起后的「视角 ▾」「图层 ▾」下拉
   document.querySelectorAll('.so-dd-btn').forEach(b => b.addEventListener('click', e => {
     e.stopPropagation();
@@ -564,7 +604,7 @@ function bind() {
     document.querySelectorAll('.so-grp.open').forEach(x => x.classList.remove('open'));
     g.classList.toggle('open', open);
   }));
-  document.addEventListener('click', () => { help(false); document.querySelectorAll('.so-grp.open').forEach(x => x.classList.remove('open')); });
+  document.addEventListener('click', () => { document.querySelectorAll('.so-grp.open').forEach(x => x.classList.remove('open')); });
   new ResizeObserver(() => { fitTools(); layoutInfo(); }).observe(document.querySelector('.so-toolrow'));
   new ResizeObserver(() => layoutInfo()).observe(document.querySelector('.so-viewport'));
   $('btnPrev').addEventListener('click', () => step(-1));
@@ -595,14 +635,19 @@ function bind() {
     if (e.target.matches?.('input[type=range]') && /^(Arrow|Page|Home|End)/.test(e.key)) return;
     const i = TOPICS.findIndex(t => t.id === state.topic);
     const k = e.key;
-    // ← → 与翻页笔（PageUp / PageDown）切换主题；↑ ↓ 上一条、下一条；数字键跳到对应编号
-    if (['ArrowRight', 'PageDown'].includes(k)) { e.preventDefault(); if (i < TOPICS.length - 1) goTopic(TOPICS[i + 1].id); }
-    else if (['ArrowLeft', 'PageUp'].includes(k)) { e.preventDefault(); if (i > 0) goTopic(TOPICS[i - 1].id); }
+    // 全站键位（docs/design-principles.md）：↑ ↓ 上一条、下一条；← → 当前条目内的同级切换（演示的阶段）；
+    // Shift + ← → 切换主题；翻页笔（PageUp / PageDown）逐条讲解；数字键跳到对应编号
+    if (e.shiftKey && (k === 'ArrowRight' || k === 'ArrowLeft')) {
+      e.preventDefault();
+      const j = i + (k === 'ArrowRight' ? 1 : -1);
+      if (TOPICS[j]) goTopic(TOPICS[j].id);
+    }
+    else if (k === 'ArrowRight' || k === 'ArrowLeft') { if (tl.name) { e.preventDefault(); stepStage(k === 'ArrowRight' ? 1 : -1); } }
+    else if (k === 'PageDown' || k === 'PageUp') { e.preventDefault(); page(k === 'PageDown' ? 1 : -1); }
     else if (k === 'ArrowDown') { e.preventDefault(); step(1); }
     else if (k === 'ArrowUp') { e.preventDefault(); step(-1); }
     else if (/^[1-9]$/.test(k)) { const x = topic().items[+k - 1]; if (x) pick(x.id); }
-    else if (k === 'Escape') { if (helpOpen()) help(false); else select(null); }
-    else if (k === '?') { e.preventDefault(); help(!helpOpen()); }
+    else if (k === 'Escape') select(null);
     else if (k === 'p' || k === 'P') { setPresent(!state.present); writeHash(); }
     else if (k === 'i' || k === 'I') {
       // 投影模式：叠出 / 收起信息框；平时：信息框收起 / 展开

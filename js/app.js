@@ -8,6 +8,7 @@
 // 规则只有一条：改完 state 调 updateUI()。视图需要整体重建时由 updateUI 自己判断，调用方不用管。
 import { PlexusModel, NODES, nodeMap, META, LIMB } from './atlas.js';
 import { buildPageSwitch, docTitle } from './pages.js';
+import { initHelp } from './help.js';
 import { state, DEFAULT_3D, clearSelection, currentLevel, currentQuiz, zonePicking, labelsHidden, showCollateralsFor } from './state.js';
 import { store } from './store.js';
 import { getHighlightContext } from './context.js';
@@ -392,13 +393,12 @@ function focus3d() {
   if (view3d.focusCurrent()) { state.show3d.auto = false; syncViewUI(); }
 }
 
-// 数字键 = 损伤预设，←/→ = 损伤部位，空格 = 冲动动画，X = 自由切断，/ = 搜索，F = 3D 聚焦当前结构；
-// 投影模式下 ↑/↓ 与翻页键（翻页笔）逐个切换预设
+// 全站键位见 docs/design-principles.md：↑ ↓ 与翻页笔 = 上一个 / 下一个损伤预设，← → = 损伤部位（同级切换），
+// Shift + ← → = 2D / 3D，数字键 = 损伤预设，空格 = 冲动动画，X = 自由切断，/ = 搜索，F = 3D 聚焦，I = 详情，? = 帮助（js/help.js）
 function onKey(e) {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.target.closest && e.target.closest('input, textarea, select')) return;
   const k = e.key, lower = k.toLowerCase();
-  const pager = state.present && !state.quizMode;
   let handled = true;
   if (k === 'Escape' && !$('toolList').classList.contains('is-hidden')) { setMenu(false); e.preventDefault(); return; }
 
@@ -408,6 +408,8 @@ function onKey(e) {
   else if (lower === 'q') toggleQuiz();
   else if (lower === 'v' && META.has3d) setView(state.view === '2d' ? '3d' : '2d');
   else if (lower === 'f' && state.view === '3d') focus3d();
+  // Shift + ← →：顶栏一级标签（2D 通路图 / 3D 解剖），与枕下肌群页的「切换主题」同一个键
+  else if (e.shiftKey && (k === 'ArrowRight' || k === 'ArrowLeft')) { if (META.has3d) setView(k === 'ArrowRight' ? '3d' : '2d'); }
   else if (state.quizMode) {
     const item = currentQuiz();
     if (k === 'Escape') toggleQuiz();
@@ -420,8 +422,9 @@ function onKey(e) {
   else if (k >= '1' && k <= '9' && LESION_KEYS[+k - 1]) setLesion(state.lesionKey === LESION_KEYS[+k - 1] ? null : LESION_KEYS[+k - 1]);
   else if (k === '0' || k === 'Escape') clearAll();
   else if ((k === 'ArrowRight' || k === 'ArrowLeft') && state.lesionKey) stepLevel(k === 'ArrowRight' ? 1 : -1);
-  else if (pager && (k === 'ArrowDown' || k === 'PageDown')) stepLesion(1);
-  else if (pager && (k === 'ArrowUp' || k === 'PageUp')) stepLesion(-1);
+  else if (k === 'ArrowDown' || k === 'PageDown') stepLesion(1);
+  else if (k === 'ArrowUp' || k === 'PageUp') stepLesion(-1);
+  else if (lower === 'i') toggleDock();
   else if (lower === 'm') { const modes = ['motor', 'cutaneous', 'dermatome']; setLimbMode(modes[(modes.indexOf(state.limbMode) + 1) % 3]); }
   else if (lower === 'c') toggleCollaterals();
   else handled = false;
@@ -461,6 +464,29 @@ export function init() {
   view3d.init(viewHandlers);
   initSearch($('searchInput'), $('searchResults'), applySearchAction);
   bindEvents();
+  initHelp({
+    button: $('btnHelp'),
+    keys: [
+      ['点通路图 / 肢体图', '选中并溯源'],
+      ['拖动 / 滚轮 / 右键', '3D：旋转 / 缩放 / 平移'],
+      ['<kbd>↑</kbd> <kbd>↓</kbd>、翻页笔', '上一个 / 下一个损伤预设'],
+      ['<kbd>←</kbd> <kbd>→</kbd>', '换损伤部位'],
+      ['<kbd>Shift</kbd> + <kbd>←</kbd> <kbd>→</kbd>、<kbd>V</kbd>', '2D 通路图 / 3D 解剖'],
+      ['<kbd>1</kbd>–<kbd>9</kbd>', '对应的损伤预设'],
+      ['<kbd>0</kbd>、<kbd>Esc</kbd>', '清除选择'],
+      ['<kbd>X</kbd>', '手动切断'],
+      ['<kbd>M</kbd>', '肢体图：肌肉 / 皮区 / 皮节'],
+      ['<kbd>C</kbd>', '显示 / 隐藏旁支'],
+      ['<kbd>空格</kbd>', '冲动传导动画'],
+      ['<kbd>F</kbd>', '3D：镜头对准当前结构'],
+      ['<kbd>/</kbd>', '搜索'],
+      ['<kbd>Q</kbd>', '自测'],
+      ['<kbd>I</kbd>', '展开 / 收起详情'],
+      ['<kbd>P</kbd>', '投影模式'],
+      ['<kbd>?</kbd>', '打开 / 关闭帮助'],
+    ],
+    sources: META.credits,
+  });
   quiz.showQuizScore();
   state.dock = store.pref('dock', true) !== false;
   const limbW = store.pref('limbW', null);

@@ -10,6 +10,12 @@ export { QUIZ_BANK, CASES } from './quiz.js';
 
 export const META = {
   id: 'brachial',
+  // 帮助浮层「来源与许可」一节（js/help.js 自动在最后加完整许可的链接）
+  credits: [
+    '仅供学习。3D 神经与动脉走行：<a href="https://github.com/Z-Anatomy/Models-of-human-anatomy" target="_blank" rel="noopener">Z-Anatomy</a>，CC BY-SA 4.0；骨骼与肌肉网格：<a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html" target="_blank" rel="noopener">BodyParts3D</a> © DBCLS，CC BY 4.0；均有修改',
+    '3D 里外侧束、内侧束等少数段为补画',
+    '部分病例改编自 <a href="https://github.com/rjg/brachialplexus" target="_blank" rel="noopener">rjg/brachialplexus</a>，MIT',
+  ],
   // 本机做题记录的存储键；臂丛沿用最初的键名，已有记录不丢
   storeKey: 'bp-atlas:v1',
   has3d: true,

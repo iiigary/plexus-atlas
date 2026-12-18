@@ -12,16 +12,10 @@
 //   4. 顶栏、工具行：文字没有被裁切，也没有一字一行的折行
 // 不检查颜色、对比度和动效：这些仍要看截图。
 
-const wait = ms => new Promise(r => setTimeout(r, ms));
-const frames = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-const shown = el => el && el.offsetParent !== null && getComputedStyle(el).display !== 'none' && getComputedStyle(el).visibility !== 'hidden';
-const box = el => el.getBoundingClientRect();
-const hit = (a, b, pad = 0) => a.left < b.right + pad && b.left < a.right + pad && a.top < b.bottom + pad && b.top < a.bottom + pad;
+import { wait, frames, shown, box, hit, reduceMotion, textFit } from './lib.js';
 
 export async function run({ theme = 'light' } = {}) {
-  // 减少动态效果：镜头、演示直接跳到终态，避免拿到过渡中的画面
-  const mm = window.matchMedia.bind(window);
-  window.matchMedia = q => (q.includes('reduce') ? { matches: true, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} } : mm(q));
+  const restore = reduceMotion();
   const { TOPICS } = await import('/js/suboccipital/data.js');
   const scene = await import('/js/suboccipital/scene.js');
   const issues = [];
@@ -72,13 +66,9 @@ export async function run({ theme = 'light' } = {}) {
     if (shown(info) && shown(len) && !len.classList.contains('idle') && hit(box(info), box(len))) say('信息框压着长度面板');
   }
   // 4. 顶栏、工具行（与条目无关，最后查一次）
-  for (const el of document.querySelectorAll('.so-head .so-txt, .so-head h1, .so-head .seg-btn, .so-topic, .so-toolrow .so-txt, .so-ix')) {
-    if (!shown(el) || el.closest('.so-dd') && el.closest('.so-grp.collapsed')) continue;
-    if (el.scrollWidth > el.clientWidth + 1) issues.push(`「${el.textContent.trim()}」被裁切`);
-    // 量文字本身的高度（按钮可以故意做高），超过 1.8 倍字号就是折了行
-    const rg = document.createRange(); rg.selectNodeContents(el);
-    if (rg.getBoundingClientRect().height > parseFloat(getComputedStyle(el).fontSize) * 1.8 * 1.25) issues.push(`「${el.textContent.trim()}」折成多行`);
-  }
-  window.matchMedia = mm;
+  const bar = [...document.querySelectorAll('.so-head .so-txt, .so-head h1, .so-head .seg-btn, .so-topic, .so-toolrow .so-txt, .so-ix')]
+    .filter(el => !(el.closest('.so-dd') && el.closest('.so-grp.collapsed')));
+  textFit(bar, msg => issues.push(msg));
+  restore();
   return issues;
 }

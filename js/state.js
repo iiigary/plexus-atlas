@@ -18,7 +18,7 @@ export const state = {
   // ---- 显示选项 ----
   limbMode: 'motor', // 'motor' | 'cutaneous' | 'dermatome'，即靶区的 kind
   showCollaterals: true,
-  pulse: true,
+  pulse: !(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches), // 系统开启「减少动态效果」时默认关闭冲动动画
   dock: true, // 底部详情是否展开（浏览时）
   quizDock: false, // 底部详情是否展开（自测时，默认收起）
   present: false,

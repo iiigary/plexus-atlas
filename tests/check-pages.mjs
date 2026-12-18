@@ -22,6 +22,9 @@ for (const p of PAGES) {
 
   if (p.kind === 'pack') {
     need(has(`js/atlases/${p.id}/index.js`), p, `缺 js/atlases/${p.id}/index.js`);
+    // 数据包共用 index.html：设计定稿和界面走查也共用一份
+    for (const f of ['docs/plexus-design.md', 'tests/ui/plexus-ui.js']) need(has(f), p, `缺 ${f}`);
+    if (has(`js/atlases/${p.id}/index.js`)) need(/credits:\s*\[/.test(read(`js/atlases/${p.id}/index.js`)), p, 'META 里没有 credits（帮助浮层的来源与许可）');
     need(p.href.startsWith('./'), p, '数据包的地址应是 ./ 或 ./?atlas=');
     continue;
   }
@@ -39,7 +42,12 @@ for (const p of PAGES) {
     need(html.includes(`<title>${p.name} · ${SITE.name}</title>`), p, `网页标题应是「${p.name} · ${SITE.name}」`);
     need(html.includes(SITE.short), p, '页头没有站名');
   }
-  if (has(`js/${p.id}/app.js`)) need(read(`js/${p.id}/app.js`).includes(`buildPageSwitch(`), p, '页头没有页面切换（buildPageSwitch）');
+  if (has(`js/${p.id}/app.js`)) {
+    const app = read(`js/${p.id}/app.js`);
+    need(app.includes('buildPageSwitch('), p, '页头没有页面切换（buildPageSwitch）');
+    need(app.includes('initHelp('), p, '页头没有帮助浮层（js/help.js 的 initHelp）');
+  }
+  need(has('docs/design-principles.md'), p, '缺 docs/design-principles.md');
   // 文字、数值集中在 data.js，提交钩子按 js/<id>/data.js 提醒核对文献
   need(/\[a-z\]\+\/data/.test(hook), p, '.githooks/pre-commit 的临床内容提醒没有覆盖 js/<id>/data.js');
   // 用了第三方网格就要在 CREDITS 里有完整条目

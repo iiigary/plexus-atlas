@@ -109,6 +109,7 @@ const groups = {};
 const mats = {}; // 需要随主题换色的共享材质
 let pickables = [];
 let camTween = null;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let activePreset = 'front';
 let lastCtx = null;
 
@@ -766,7 +767,8 @@ function frame(ts) {
   if (!ready) return; // 网格还在加载
   const time = ts * 0.001;
   if (camTween) {
-    const k = Math.min(1, (performance.now() - camTween.t0) / 650);
+    // 减少动态效果：镜头直接到位
+    const k = reduceMotion.matches ? 1 : Math.min(1, (performance.now() - camTween.t0) / 650);
     const e = 1 - Math.pow(1 - k, 3);
     camera.position.lerpVectors(camTween.from.pos, camTween.to.pos, e);
     controls.target.lerpVectors(camTween.from.target, camTween.to.target, e);

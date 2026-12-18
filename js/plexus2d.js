@@ -109,34 +109,42 @@ export function renderPlexusSVG() {
   svg.appendChild(pulseLayer);
 
   const hideLabel = labelsHidden();
+  // 字号放大后（1280×720 下不低于 12 像素），方框按文字加宽：中文按 1 个字号、其余按 0.58 个字号估算，
+  // 不依赖测量（通路图隐藏时测不出宽度）。中心不动，所以连线位置不变
+  const css = getComputedStyle(svg);
+  const fs = v => parseFloat(css.getPropertyValue(v)) || 14;
+  const textW = (t, size) => [...t].reduce((w, c) => w + (/[\u3000-\u9fff\uff00-\uffef]/.test(c) ? 1 : 0.58), 0) * size;
   const nodeLayer = createSvgEl('g');
   NODES.forEach(n => {
     const small = isSmall(n);
     if (n.stage === 'collateral' && !state.showCollaterals) return;
     const g = createSvgEl('g', { class: 'node-group', 'data-id': n.id });
+    // 旁支和前臂分支的第二行是节段，由模型推导
+    const twoLines = small || showSub(n);
+    const main = hideLabel ? '？' : shortLabel(n);
+    const second = !twoLines ? '' : small ? (hideLabel ? '分支' : PlexusModel.segLabel(n.id)) : (hideLabel ? STAGE_NAMES[n.stage] : n.sub);
+    const w = Math.max(n.w, textW(main, fs(small ? '--svg-coll' : '--svg-node')) + 12, textW(second, fs(small ? '--svg-coll-sub' : '--svg-node-sub')) + 12);
     g.appendChild(createSvgEl('rect', {
-      x: n.x - n.w / 2, y: n.y - n.h / 2, width: n.w, height: n.h,
+      x: n.x - w / 2, y: n.y - n.h / 2, width: w, height: n.h,
       class: small ? 'node-rect collateral-rect' : 'node-rect',
       stroke: nodeColor(n),
     }));
 
-    // 旁支和前臂分支的第二行是节段，由模型推导
-    const twoLines = small || showSub(n);
     const label = createSvgEl('text', {
-      x: n.x, y: n.y + (!twoLines ? 4.5 : small ? -2 : -4), 'text-anchor': 'middle',
+      x: n.x, y: n.y + (!twoLines ? 5.5 : small ? -2.5 : -3.5), 'text-anchor': 'middle',
       class: small ? 'collateral-label' : 'node-label',
     });
-    label.textContent = hideLabel ? '？' : shortLabel(n);
+    label.textContent = main;
     g.appendChild(label);
 
     if (twoLines) {
-      const sub = createSvgEl('text', { x: n.x, y: n.y + (small ? 11 : 13), 'text-anchor': 'middle', class: 'node-sub' });
-      sub.textContent = small ? (hideLabel ? '分支' : PlexusModel.segLabel(n.id)) : (hideLabel ? STAGE_NAMES[n.stage] : n.sub);
+      const sub = createSvgEl('text', { x: n.x, y: n.y + (small ? 12.5 : 15), 'text-anchor': 'middle', class: 'node-sub' });
+      sub.textContent = second;
       g.appendChild(sub);
     }
 
     // 切断标记（自由切断模式）
-    const cx = n.x + n.w / 2 - 2, cy = n.y - n.h / 2 + 2;
+    const cx = n.x + w / 2 - 2, cy = n.y - n.h / 2 + 2;
     const cut = createSvgEl('g', { class: 'cut-mark', transform: `translate(${cx} ${cy})` });
     cut.appendChild(createSvgEl('circle', { r: 7.5 }));
     const ct = createSvgEl('text', { 'text-anchor': 'middle', y: 3.6 });

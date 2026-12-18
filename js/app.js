@@ -4,7 +4,7 @@
 //   state.js（选了什么）→ context.js（经当前图谱的模型推导出该高亮什么）→ 各视图与检查器
 //   视图：plexus2d.js 通路图 · limb.js 肢体图（「肌肉」页用 limb3d.js 的网格）· view3d.js 3D 解剖
 //   图谱（臂丛、腰骶丛）由 atlas.js 按网址载入，各模块只从那里取模型和数据
-//   检查器：inspector.js 底部详情 · 自测：quiz.js · 网址：urlstate.js
+//   检查器：inspector.js 右列信息框 · 自测：quiz.js · 网址：urlstate.js
 // 规则只有一条：改完 state 调 updateUI()。视图需要整体重建时由 updateUI 自己判断，调用方不用管。
 import { PlexusModel, NODES, nodeMap, META, LIMB } from './atlas.js';
 import { buildPageSwitch, docTitle } from './pages.js';
@@ -12,7 +12,7 @@ import { initHelp } from './help.js';
 import { state, DEFAULT_3D, clearSelection, currentLevel, currentQuiz, zonePicking, labelsHidden, showCollateralsFor } from './state.js';
 import { store } from './store.js';
 import { getHighlightContext } from './context.js';
-import { renderInspector, toggleDock } from './inspector.js';
+import { renderInspector, toggleDock, syncInfo, setInfoTab } from './inspector.js';
 import * as quiz from './quiz.js';
 import { writeHash, readHash } from './urlstate.js';
 import { initPlexus, renderPlexusSVG, applyPlexusHighlights, introPlexus } from './plexus2d.js';
@@ -30,7 +30,8 @@ const label = id => nodeMap[id].label;
 // 只有这些状态变了才需要重建 SVG；其余变化只切换 class
 let plexusKey = null, limbKey = null;
 function renderIfNeeded() {
-  const pk = `${state.showCollaterals}|${labelsHidden()}`;
+  // 投影模式换了通路图字号，方框宽度跟着变，也要重建
+  const pk = `${state.showCollaterals}|${labelsHidden()}|${state.present}`;
   if (pk !== plexusKey) { plexusKey = pk; renderPlexusSVG(); }
   if (state.limbMode !== limbKey) { limbKey = state.limbMode; renderLimbSVG(); }
 }
@@ -54,7 +55,7 @@ export function updateUI() {
   $('btnCut').classList.toggle('active', state.cutMode);
   $('btnQuiz').classList.toggle('active', state.quizMode);
   $('btnPresent').classList.toggle('active', state.present);
-  $('btnPresent').setAttribute('aria-checked', state.present);
+  $('btnPresent').setAttribute('aria-pressed', state.present);
   $('quizBox').classList.toggle('show', state.quizMode);
   $('btnSubmitQuiz').classList.toggle('is-hidden', !zonePicking());
   // 自测时由题型决定主要作答区：反向题放大肢体图，其余题型突出通路图
@@ -68,9 +69,11 @@ export function updateUI() {
   $('quizWhere').classList.toggle('is-hidden', !item || state.quizAnswered);
   updateLevelBar();
   updateCutBar();
+  updateCtlBar();
   // 检查器要先于肢体图：肢体图下方的损伤摘要用到检查器记下的「上一个部位」
   renderInspector(getHighlightContext());
   applyAllHighlights();
+  syncInfo();
   syncViewUI();
   writeHash();
 }
@@ -82,9 +85,9 @@ function updateLevelBar() {
   bar.classList.toggle('is-hidden', !show);
   if (!show) { bar.innerHTML = ''; return; }
   const cur = currentLevel();
-  bar.innerHTML = '<span class="lesion-label">部位</span><div class="seg-group">'
-    + preset.levels.map(l => `<button class="seg-btn${l.key === cur ? ' active' : ''}" data-level="${l.key}">${l.name}</button>`).join('')
-    + '</div>';
+  bar.innerHTML = '<span class="ctl-label">部位</span><div class="steps">'
+    + preset.levels.map(l => `<button class="step${l.key === cur ? ' active' : ''}" data-level="${l.key}">${l.name}</button>`).join('<i aria-hidden="true"></i>')
+    + '</div><span class="ctl-keys"><kbd>←</kbd> <kbd>→</kbd> 换部位</span>';
 }
 
 function updateCutBar() {
@@ -93,18 +96,34 @@ function updateCutBar() {
   bar.classList.toggle('is-hidden', !show);
   if (!show) { bar.innerHTML = ''; return; }
   const cuts = [...state.cuts];
-  bar.innerHTML = '<span class="lesion-label">已切断</span>'
+  bar.innerHTML = '<span class="ctl-label">已切断</span>'
     + (cuts.length
       ? cuts.map(id => `<button class="pill active" data-uncut="${id}" title="恢复">${label(id)} ✕</button>`).join('')
         + '<button class="btn btn-quiet" data-uncut="*">全部恢复</button>'
       : '<span class="cut-hint">点击任意结构切断，可切多处</span>');
 }
 
+// 控制条：部位步进条或已切断的结构，都没有时收起
+function updateCtlBar() {
+  const on = !$('levelBar').classList.contains('is-hidden') || !$('cutBar').classList.contains('is-hidden');
+  $('ctlBar').classList.toggle('is-hidden', !on);
+}
+
 function syncViewUI() {
   $('svgWrap').classList.toggle('is-hidden', state.view !== '2d');
   $('viewport3d').classList.toggle('is-hidden', state.view !== '3d');
-  document.querySelectorAll('#viewTabs .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.view === state.view));
-  document.querySelectorAll('#sceneToggles .hud-pill').forEach(b => b.classList.toggle('active', !!state.show3d[b.dataset.toggle]));
+  document.querySelectorAll('#viewTabs .view-tab').forEach(b => {
+    b.classList.toggle('active', b.dataset.view === state.view);
+    b.setAttribute('aria-selected', b.dataset.view === state.view);
+  });
+  document.querySelectorAll('#sceneToggles .dd-item').forEach(b => {
+    b.classList.toggle('active', !!state.show3d[b.dataset.toggle]);
+    b.setAttribute('aria-checked', !!state.show3d[b.dataset.toggle]);
+  });
+  $('tools2d').classList.toggle('is-hidden', state.view !== '2d');
+  $('tools3d').classList.toggle('is-hidden', state.view !== '3d');
+  $('legend').classList.toggle('is-hidden', state.view !== '2d');
+  if (state.view !== '3d') setMenu(null);
 }
 
 // ==================== 浏览操作（按钮、键盘、网址、搜索都走这里） ====================
@@ -253,10 +272,11 @@ function setTheme(dark) {
   store.setPref('theme', dark ? 'dark' : 'light');
 }
 
-// 投影模式：放大字号，图撑满窗口高度
+// 投影模式：放大字号，信息框默认收起，画布底部显示字幕
 function setPresent(on) {
   state.present = on;
   document.body.classList.toggle('present', on);
+  window.dispatchEvent(new Event('resize'));
 }
 
 function togglePulse() { state.pulse = !state.pulse; updateUI(); }
@@ -273,6 +293,7 @@ function resetAll() {
   clearSelection();
   state.cutMode = false;
   state.dock = true;
+  state.presentInfo = false;
   store.setPref('dock', true);
   setLimbWidth(null);
   state.show3d = { ...DEFAULT_3D };
@@ -291,11 +312,16 @@ function loadFromHash(first) {
   setView(view);
 }
 
-// ==================== 工具菜单、面板宽度 ====================
-function setMenu(open) {
-  $('toolList').classList.toggle('is-hidden', !open);
-  $('btnTools').setAttribute('aria-expanded', open);
+// ==================== 工具行下拉、面板宽度 ====================
+// 3D 的「视角」「图层」下拉：同时只开一个；点别处、按 Esc、换到 2D 都收起。dd = 要打开的下拉，null = 全收起
+function setMenu(dd) {
+  document.querySelectorAll('.dd').forEach(d => {
+    const open = d === dd;
+    d.querySelector('.dd-list').classList.toggle('is-hidden', !open);
+    d.querySelector('.dd-btn').setAttribute('aria-expanded', open);
+  });
 }
+const menuOpen = () => !!document.querySelector('.dd-list:not(.is-hidden)');
 
 // 肢体图窗格宽度：拖动分隔条调整，双击或「重置」恢复默认。px = null 表示用样式表里的默认值
 function setLimbWidth(px) {
@@ -357,9 +383,11 @@ function bindEvents() {
     const b = e.target.closest('[data-option]');
     if (b) answerWithOption(b.dataset.option);
   });
-  document.querySelectorAll('#viewTabs .seg-btn').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
-  document.querySelectorAll('#camPresets .hud-pill').forEach(b => b.addEventListener('click', () => setCamPreset(b.dataset.cam)));
-  document.querySelectorAll('#sceneToggles .hud-pill').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#viewTabs .view-tab').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+  document.querySelectorAll('#camPresets .dd-item').forEach(b => b.addEventListener('click', () => setCamPreset(b.dataset.cam)));
+  document.querySelectorAll('#infoTabs .info-tab').forEach(b => b.addEventListener('click', () => setInfoTab(b.dataset.tab)));
+  document.querySelectorAll('#sceneToggles .dd-item').forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation(); // 图层可以连续勾选几项，点完不收起
     state.show3d[b.dataset.toggle] = !state.show3d[b.dataset.toggle];
     syncViewUI();
     view3d.update(getHighlightContext());
@@ -379,11 +407,11 @@ function bindEvents() {
   $('btnReset').addEventListener('click', resetAll);
   $('btnTheme').addEventListener('click', () => { setTheme(!state.dark); updateUI(); });
   $('btnPresent').addEventListener('click', () => { setPresent(!state.present); updateUI(); });
-  $('btnPrint').addEventListener('click', () => window.print());
-  // 工具菜单：点菜单项后收起；点别处或按 Esc 也收起
-  $('btnTools').addEventListener('click', e => { e.stopPropagation(); setMenu($('toolList').classList.contains('is-hidden')); });
-  $('toolList').addEventListener('click', () => setMenu(false));
-  document.addEventListener('click', () => setMenu(false));
+  document.querySelectorAll('.dd').forEach(d => d.querySelector('.dd-btn').addEventListener('click', e => {
+    e.stopPropagation();
+    setMenu(d.querySelector('.dd-list').classList.contains('is-hidden') ? d : null);
+  }));
+  document.addEventListener('click', () => setMenu(null));
   bindSplitter();
   document.addEventListener('keydown', onKey);
   window.addEventListener('hashchange', () => loadFromHash(false));
@@ -400,7 +428,7 @@ function onKey(e) {
   if (e.target.closest && e.target.closest('input, textarea, select')) return;
   const k = e.key, lower = k.toLowerCase();
   let handled = true;
-  if (k === 'Escape' && !$('toolList').classList.contains('is-hidden')) { setMenu(false); e.preventDefault(); return; }
+  if (k === 'Escape' && menuOpen()) { setMenu(null); e.preventDefault(); return; }
 
   if (k === '/') $('searchInput').focus();
   else if (k === ' ') togglePulse();
@@ -448,7 +476,7 @@ function buildAtlasChrome() {
     btn.textContent = b.label;
     sep.before(btn);
   });
-  // 没有 3D 的图谱：视图固定为 2D（setView 会拦下），页签不显示
+  // 没有 3D 的图谱：视图固定为 2D（setView 会拦下），一级标签不显示
   if (!META.has3d) $('viewTabs').classList.add('is-hidden');
   // 没有可隐藏的旁支，「旁支」开关就没有作用
   if (!NODES.some(n => n.stage === 'collateral')) $('btnCollaterals').classList.add('is-hidden');
@@ -481,17 +509,19 @@ export function init() {
       ['<kbd>F</kbd>', '3D：镜头对准当前结构'],
       ['<kbd>/</kbd>', '搜索'],
       ['<kbd>Q</kbd>', '自测'],
-      ['<kbd>I</kbd>', '展开 / 收起详情'],
+      ['<kbd>I</kbd>', '展开 / 收起信息框'],
       ['<kbd>P</kbd>', '投影模式'],
       ['<kbd>?</kbd>', '打开 / 关闭帮助'],
     ],
+    extra: [{ title: '打印', html: '<p><button class="txt-btn txt-accent" id="btnPrint">打印讲义</button>：浅色、单栏通路图，肢体图与说明并排</p>' }],
     sources: META.credits,
   });
+  $('btnPrint').addEventListener('click', () => window.print());
   quiz.showQuizScore();
   state.dock = store.pref('dock', true) !== false;
   const limbW = store.pref('limbW', null);
   if (typeof limbW === 'number') setLimbWidth(limbW);
   loadFromHash(true);
   introPlexus();
-  riseIn([document.querySelector('.limb-pane'), ...document.querySelectorAll('#detailContent > .info-block:not(.is-hidden)')], { delay: 260, gap: 60 });
+  riseIn([document.querySelector('.limb-pane')], { delay: 260 });
 }

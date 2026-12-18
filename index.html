@@ -17,34 +17,22 @@
       <div class="brand-badge" aria-hidden="true">GR</div>
       <h1><span class="brand-en">Gary_Rehab</span> 康复解剖图谱</h1>
     </div>
+    <!-- 一级标签：2D 通路图 / 3D 解剖（Shift + ← →） -->
+    <div class="view-tabs" id="viewTabs" role="tablist" aria-label="视图（Shift + ← → 切换）">
+      <button class="view-tab active" data-view="2d" role="tab" title="追踪连接关系：谁发出谁、纤维怎么走 · Shift + ←">2D 通路图</button>
+      <button class="view-tab" data-view="3d" role="tab" title="看位置与毗邻：前后、内外、与骨和动脉的关系 · Shift + →">3D 解剖</button>
+    </div>
     <div class="search" id="search">
       <input id="searchInput" type="search" autocomplete="off" spellcheck="false"
         placeholder="搜索神经、肌肉、体征   /" aria-label="搜索">
       <div class="search-results is-hidden" id="searchResults" role="listbox"></div>
     </div>
     <div class="toolbar">
-      <button class="btn btn-mode" id="btnQuiz" title="自测 · Q">自测</button>
-      <span class="tool-sep" aria-hidden="true"></span>
-      <button class="btn" id="btnReset" title="回到初始状态">重置</button>
-      <div class="menu" id="toolMenu">
-        <button class="btn" id="btnTools" aria-haspopup="true" aria-expanded="false" title="投影、打印、主题">工具 ▾</button>
-        <div class="menu-list is-hidden" id="toolList" role="menu">
-          <button class="menu-item" id="btnPresent" role="menuitemcheckbox" title="↑↓ 或翻页笔切换损伤预设">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="10" rx="1.5"/><path d="M10 13.5v3M6.5 16.5h7"/></svg>
-            <span>投影模式</span><kbd>P</kbd>
-          </button>
-          <button class="menu-item" id="btnPrint" role="menuitem">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 7V3h8v4M6 14H4a1.5 1.5 0 0 1-1.5-1.5v-4A1.5 1.5 0 0 1 4 7h12a1.5 1.5 0 0 1 1.5 1.5v4A1.5 1.5 0 0 1 16 14h-2"/><rect x="6" y="11" width="8" height="6"/></svg>
-            <span>打印讲义</span>
-          </button>
-          <button class="menu-item" id="btnTheme" role="menuitem">
-            <svg class="ico-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 11.5A7 7 0 0 1 8.5 3.5a6.5 6.5 0 1 0 8 8z"/></svg>
-            <svg class="ico-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4"/></svg>
-            <span id="themeLabel">深色主题</span>
-          </button>
-        </div>
-      </div>
-      <button class="btn" id="btnHelp" title="操作说明、图例、来源与许可 · ?">帮助</button>
+      <button class="txt-btn txt-accent" id="btnQuiz" title="自测 · Q">自测</button>
+      <button class="txt-btn" id="btnReset" title="回到初始状态">重置</button>
+      <button class="txt-btn" id="btnPresent" aria-pressed="false" title="放大字号，用 ↑ ↓ 或翻页笔切换损伤预设 · P">投影模式</button>
+      <button class="txt-btn" id="btnTheme"><span id="themeLabel">深色主题</span></button>
+      <button class="txt-btn" id="btnHelp" title="操作说明、打印讲义、来源与许可 · ?">帮助</button>
     </div>
   </header>
 
@@ -79,56 +67,55 @@
     </div>
   </section>
 
+  <!-- 工具行：左 = 损伤预设索引（主要导航），右 = 随视图变化的显示控件 -->
+  <nav class="toolrow" aria-label="损伤模拟">
+    <div class="lesion-bar">
+      <span class="lesion-label">损伤模拟</span>
+      <!-- 各损伤预设的按钮由 app.js 按当前图谱的 META.lesionBar 生成，插在下面的分隔线之前 -->
+      <span class="tool-sep" aria-hidden="true"></span>
+      <button class="pill pill-cut" id="btnCut" title="手动切断：点通路图上任意结构，可切多处 · X">✂ 手动切断</button>
+    </div>
+    <div class="tool-right" id="tools2d" role="group" aria-label="通路图显示">
+      <button class="txt-btn tog" id="btnPulse" title="冲动传导动画 · 空格">冲动</button>
+      <button class="txt-btn tog" id="btnCollaterals" title="显示旁支 · C">旁支</button>
+    </div>
+    <div class="tool-right is-hidden" id="tools3d" role="group" aria-label="3D 显示">
+      <button class="txt-btn" id="btnFocus3d" title="把镜头对准当前选中或受损的结构 · F" disabled>聚焦当前</button>
+      <div class="dd" id="ddCam">
+        <button class="txt-btn dd-btn" aria-haspopup="true" aria-expanded="false">视角 ▾</button>
+        <!-- 预设视角由 js/view3d.js 按图谱生成 -->
+        <div class="dd-list is-hidden" id="camPresets" role="menu" aria-label="视角"></div>
+      </div>
+      <div class="dd" id="ddLayer">
+        <button class="txt-btn dd-btn" aria-haspopup="true" aria-expanded="false">图层 ▾</button>
+        <div class="dd-list is-hidden" id="sceneToggles" role="menu" aria-label="图层">
+          <button class="dd-item" data-toggle="artery" role="menuitemcheckbox">动脉</button>
+          <button class="dd-item" data-toggle="bones" role="menuitemcheckbox">骨骼</button>
+          <button class="dd-item" data-toggle="muscles" role="menuitemcheckbox">肌肉</button>
+          <button class="dd-item" data-toggle="labels" role="menuitemcheckbox">标签</button>
+          <button class="dd-item" data-toggle="isolate" role="menuitemcheckbox" title="选中或损伤时只显示这条通路、骨骼和相关肌肉，并把镜头对准它">隔离</button>
+          <button class="dd-item" data-toggle="auto" role="menuitemcheckbox">自动旋转</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
   <main class="workbench" id="workbench">
-    <!-- 主舞台：臂丛通路图 / 3D -->
+    <!-- 画布：通路图 / 3D，底部是控制条（只在选了损伤或手动切断时出现） -->
     <section class="stage">
-      <div class="stage-bar">
-        <div class="seg-group seg-solid" id="viewTabs">
-          <button class="seg-btn active" data-view="2d" title="追踪连接关系：谁发出谁、纤维怎么走 · V">2D 通路图</button>
-          <button class="seg-btn" data-view="3d" title="看位置与毗邻：前后、内外、与骨和动脉的关系 · V">3D 解剖</button>
+      <div class="canvas">
+        <div class="svg-wrap pulse-on" id="svgWrap">
+          <svg id="plexus" viewBox="0 0 1060 620" xmlns="http://www.w3.org/2000/svg"></svg>
         </div>
-        <div class="lesion-bar">
-          <span class="lesion-label">损伤模拟</span>
-          <!-- 各损伤预设的按钮由 app.js 按当前图谱的 META.lesionBar 生成，插在下面的分隔线之前 -->
-          <span class="tool-sep" aria-hidden="true"></span>
-          <button class="pill pill-cut" id="btnCut" title="手动切断：点通路图上任意结构，可切多处 · X">✂ 手动切断</button>
-        </div>
-        <div class="level-bar is-hidden" id="levelBar"></div>
-        <div class="cut-bar is-hidden" id="cutBar"></div>
-      </div>
 
-      <div class="svg-wrap pulse-on" id="svgWrap">
-        <svg id="plexus" viewBox="0 0 1060 620" xmlns="http://www.w3.org/2000/svg"></svg>
-      </div>
-
-      <div class="viewport3d is-hidden" id="viewport3d">
-        <canvas id="scene"></canvas>
-        <div class="labels3d" id="labels3d"></div>
-        <div class="hud-top">
-          <div class="hud-group" id="camPresets">
-            <button class="hud-pill hud-focus" id="btnFocus3d" title="把镜头对准当前选中或受损的结构 · F" disabled>聚焦当前</button>
-            <span class="hud-sep" aria-hidden="true"></span>
-            <!-- 预设视角按钮由 js/view3d.js 按图谱生成 -->
-          </div>
-          <div class="hud-group" id="sceneToggles">
-            <button class="hud-pill" data-toggle="artery">动脉</button>
-            <button class="hud-pill" data-toggle="bones">骨骼</button>
-            <button class="hud-pill" data-toggle="muscles">肌肉</button>
-            <button class="hud-pill" data-toggle="labels">标签</button>
-            <button class="hud-pill" data-toggle="isolate" title="选中或损伤时只显示这条通路、骨骼和相关肌肉，并把镜头对准它">隔离</button>
-            <button class="hud-pill" data-toggle="auto">旋转</button>
-          </div>
+        <div class="viewport3d is-hidden" id="viewport3d">
+          <canvas id="scene"></canvas>
+          <div class="labels3d" id="labels3d"></div>
+          <div class="hud-bottom" id="hud3dCaption"></div>
+          <div class="hud-fallback is-hidden" id="hud3dFallback">此浏览器无法创建 WebGL，3D 视图不可用。</div>
         </div>
-        <div class="hud-bottom" id="hud3dCaption"></div>
-        <div class="hud-fallback is-hidden" id="hud3dFallback">此浏览器无法创建 WebGL，3D 视图不可用。</div>
-      </div>
 
-      <div class="stage-foot">
-        <div class="canvas-tools" role="group" aria-label="画布显示">
-          <button class="chip-btn active" id="btnPulse" title="冲动传导动画 · 空格">冲动</button>
-          <button class="chip-btn active" id="btnCollaterals" title="显示旁支 · C">旁支</button>
-        </div>
-        <div class="legend">
+        <div class="legend" id="legend">
           <span class="legend-item"><span class="swatch" style="background:var(--ant-color)"></span><span id="legendAnt">前股·屈肌</span></span>
           <span class="legend-item"><span class="swatch" style="background:var(--post-color)"></span><span id="legendPost">后股·伸肌</span></span>
           <span class="legend-item"><span class="swatch" style="background:var(--accent)"></span>选中通路</span>
@@ -136,13 +123,19 @@
           <span class="legend-item"><span class="swatch dashed"></span>部分</span>
           <span class="legend-item"><span class="swatch dotted"></span>保留</span>
         </div>
+        <!-- 投影模式的字幕：信息框收起时显示标题和一句话 -->
+        <div class="caption" id="caption" aria-live="polite"></div>
+      </div>
+      <div class="ctlbar is-hidden" id="ctlBar">
+        <div class="level-bar is-hidden" id="levelBar"></div>
+        <div class="cut-bar is-hidden" id="cutBar"></div>
       </div>
     </section>
 
     <div class="splitter" id="splitter" role="separator" aria-orientation="vertical" tabindex="0"
-      title="拖动调整两侧宽度 · 双击恢复默认" aria-label="调整肢体图宽度"></div>
+      title="拖动调整两侧宽度 · 双击恢复默认" aria-label="调整右列宽度"></div>
 
-    <!-- 侧窗格：上肢联动图 -->
+    <!-- 右列：肢体图在上，信息框在下（无底块） -->
     <section class="limb-pane">
       <div class="limb-header">
         <span class="limb-title">右上肢</span>
@@ -163,55 +156,36 @@
       <div class="limb-status">
         <span id="limbCaption"></span>
       </div>
-      <!-- 当前状态摘要：与图在同一处读到「受累 / 部分 / 保留 / 原因」 -->
-      <div class="limb-summary" id="limbSummary"></div>
+
+      <!-- 信息框：标题、一句话，下面按页签一次显示一节。收起（I）后只留「受累 / 支配」 -->
+      <div class="info" id="info">
+        <div class="info-head">
+          <div class="tag-row" id="dTags"></div>
+          <h2 id="dTitle">臂丛神经</h2>
+          <div class="en-name" id="dSub">Brachial Plexus</div>
+          <p class="info-gist" id="dSegments"></p>
+        </div>
+        <div class="info-tabs" id="infoTabs" role="tablist" aria-label="详情">
+          <button class="info-tab" data-tab="sum" role="tab">受累</button>
+          <button class="info-tab" data-tab="pos" role="tab">位置</button>
+          <button class="info-tab" data-tab="func" role="tab">运动感觉</button>
+          <button class="info-tab" data-tab="clin" role="tab">临床</button>
+          <button class="info-tab" data-tab="exam" role="tab">查体</button>
+          <button class="txt-btn info-toggle" id="btnDock" aria-expanded="true" aria-controls="info" title="收起详情 · I">收起</button>
+        </div>
+        <div class="info-body">
+          <section class="info-pane" data-pane="sum"><div class="limb-summary" id="limbSummary"></div></section>
+          <section class="info-pane" data-pane="pos"><p id="dSpatial"></p></section>
+          <section class="info-pane" data-pane="func">
+            <h3>运动</h3><p id="dMotor"></p>
+            <h3>感觉</h3><p id="dSensory"></p>
+          </section>
+          <section class="info-pane" data-pane="clin"><p id="dClinical"></p></section>
+          <section class="info-pane clinical-card" data-pane="exam" id="dCard"><dl id="dCardBody"></dl></section>
+        </div>
+      </div>
     </section>
   </main>
-
-  <!-- 底部停靠栏：自测 + 结构详情 -->
-  <aside class="dock" id="dock">
-    <div class="dock-strip">
-      <strong id="dockStripTitle"></strong>
-      <span id="dockStripSub"></span>
-      <button class="btn btn-quiet" id="btnDock" aria-expanded="true" aria-controls="detailContent">收起详情</button>
-    </div>
-    <div id="detailContent">
-      <div class="info-block dock-head">
-        <div class="tag-row" id="dTags"></div>
-        <h2 id="dTitle">臂丛神经</h2>
-        <div class="en-name" id="dSub">Brachial Plexus</div>
-        <p class="seg-note" id="dSegments"></p>
-        <section class="info-sec">
-          <h3>位置</h3>
-          <p id="dSpatial"></p>
-        </section>
-      </div>
-
-      <div class="info-block dock-func">
-        <section class="info-sec">
-          <h3>运动</h3>
-          <p id="dMotor"></p>
-        </section>
-        <section class="info-sec">
-          <h3>感觉</h3>
-          <p id="dSensory"></p>
-        </section>
-      </div>
-
-      <div class="info-block dock-clin">
-        <section class="info-sec">
-          <h3>临床</h3>
-          <p id="dClinical"></p>
-        </section>
-      </div>
-
-      <div class="info-block clinical-card is-hidden" id="dCard">
-        <h3>查体</h3>
-        <dl id="dCardBody"></dl>
-      </div>
-    </div>
-
-  </aside>
 
 <script type="module" src="js/main.js"></script>
 </body>

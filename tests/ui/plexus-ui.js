@@ -5,9 +5,9 @@
 // 1280×720 浅色和深色（{ theme: 'dark' }）、960 宽、420 宽各跑一次。
 // 检查项：
 //   1. 主图字号：1280×720 时通路图文字的实际像素不低于 12；投影模式不比平时小
-//   2. 3D：标签互相重叠、被画布上的控件挡住、出画布；控件盖住画布的面积不超过四分之一
-//   3. 详情：各栏在 1280×720 时不需要滚动
-//   4. 顶栏、工具行：文字没有被裁切、没有折成多行
+//   2. 3D：标签互相重叠、被字幕挡住、出画布；画布上不放按钮（控件在工具行）
+//   3. 信息框：1280×720 时标题和页签完整可见，正文至少能显示 3 行（长的一节在框内滚动）
+//   4. 顶栏、工具行、控制条、页签：文字没有被裁切、没有折成多行；页面不横向溢出
 // 不检查颜色、对比度和动效：这些仍要看截图。
 import { wait, frames, shown, box, hit, reduceMotion, textFit, labelClash } from './lib.js';
 
@@ -19,7 +19,7 @@ function figurePx() {
   if (!shown(svg)) return null;
   const k = svg.getScreenCTM().a;
   const px = [...svg.querySelectorAll('text')]
-    .filter(t => t.getBBox().width > 0 && getComputedStyle(t).opacity !== '0')
+    .filter(t => t.getBBox().width > 0 && getComputedStyle(t).opacity !== '0' && !t.closest('.cut-mark'))
     .map(t => parseFloat(getComputedStyle(t).fontSize) * k).sort((a, b) => a - b);
   return px.length ? { min: px[0], median: px[px.length >> 1] } : null;
 }
@@ -46,18 +46,17 @@ export async function run({ theme = 'light' } = {}) {
 
       if (view === '3d') {
         const vp = document.getElementById('viewport3d'), cv = box(vp);
-        const controls = [...vp.querySelectorAll('.hud-group, .hud-bottom')].filter(shown).map(el => ({ name: '画布上的按钮', r: box(el) }));
+        const controls = [...vp.querySelectorAll('.hud-bottom, .caption')].filter(shown).map(el => ({ name: '字幕', r: box(el) }));
+        if (vp.querySelector('button')) say('3D 画布上有按钮（应放在工具行）');
         const labels = [...document.querySelectorAll('#labels3d .label3d')].filter(shown);
         labelClash(labels, { canvas: cv, controls, say });
-        const covered = controls.reduce((a, c) => a + Math.max(0, Math.min(c.r.right, cv.right) - Math.max(c.r.left, cv.left)) * Math.max(0, Math.min(c.r.bottom, cv.bottom) - Math.max(c.r.top, cv.top)), 0);
-        if (covered > cv.width * cv.height / 4) say(`画布上的按钮盖住了 ${Math.round(covered / (cv.width * cv.height) * 100)}% 的 3D 画布`);
       }
-      if (big) {
-        const COLS = { 'dock-head': '标题与位置', 'dock-func': '运动与感觉', 'dock-clin': '临床', 'clinical-card': '查体' };
-        document.querySelectorAll('#detailContent .info-block').forEach(b => {
-          const col = Object.keys(COLS).find(c => b.classList.contains(c));
-          if (shown(b) && b.scrollHeight > b.clientHeight + 2) say(`详情的「${COLS[col] || '?'}」一栏需要滚动`);
-        });
+      const info = document.getElementById('info');
+      if (big && shown(info) && !info.classList.contains('collapsed')) {
+        const pane = box(document.getElementById('limbPane') || info.parentElement);
+        for (const el of info.querySelectorAll('.info-head h2, .info-tabs')) if (box(el).bottom > pane.bottom) say('信息框的标题或页签被截掉');
+        const body = info.querySelector('.info-body');
+        if (body.clientHeight < 3 * 24) say(`信息框正文只剩 ${body.clientHeight} 像素高（不到 3 行）`);
       }
     }
   }
@@ -73,8 +72,9 @@ export async function run({ theme = 'light' } = {}) {
   if (big && normal && normal.median < MIN_FIG_PX) note('2D', `通路图文字约 ${normal.median.toFixed(1)} 像素（最小 ${normal.min.toFixed(1)}），低于 ${MIN_FIG_PX}`);
   if (normal && present && present.median < normal.median - 0.2) note('2D', `投影模式下通路图文字反而变小（${normal.median.toFixed(1)} → ${present.median.toFixed(1)} 像素）`);
 
+  if (document.documentElement.scrollWidth > innerWidth + 1) note('页面', `横向溢出 ${document.documentElement.scrollWidth - innerWidth} 像素（顶栏或工具行放不下）`);
   // 4. 顶栏、工具行
-  textFit([...document.querySelectorAll('header h1, header .btn, header .seg-btn, .stage-bar .seg-btn, .stage-bar .pill, .stage-foot .chip-btn, .limb-header .seg-btn')], msg => note('顶栏、工具行', msg));
+  textFit([...document.querySelectorAll('header h1, header .txt-btn, header .seg-btn, .view-tab, .toolrow .pill, .tool-right .txt-btn, .ctlbar .step, .info-tab, .limb-header .seg-btn')], msg => note('顶栏、工具行', msg));
 
   restore();
   return [...found].map(([msg, ws]) => ws.length > 3 ? `${msg}（${ws.length} 处，如 ${ws.slice(0, 3).join('、')}）` : `${ws.join('、')}：${msg}`);

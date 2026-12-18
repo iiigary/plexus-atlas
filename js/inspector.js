@@ -1,4 +1,5 @@
-// 底部详情栏（检查器）：当前结构或损伤的文字说明、查体卡片，以及肢体图下方用的一句话损伤摘要。
+// 信息框（检查器，右列肢体图下方）：当前结构或损伤的文字说明、查体卡片，按页签一次显示一节；
+// 投影模式的字幕；以及肢体图摘要用的一句话损伤摘要。
 // 文字全部取自模型和当前图谱数据包（js/atlases/）里的现有内容，不另写一份事实。
 import { PlexusModel, nodeMap, SPATIAL, STAGE_NAMES, LESIONS, CLINICAL, META } from './atlas.js';
 import { state } from './state.js';
@@ -91,6 +92,7 @@ function renderLesion(ctx) {
     tags.innerHTML = plexusTags;
     // 标题同时写出类别和部位，如「桡神经损伤 · 骨间后神经」
     setText({ dTitle: `${L.title} · ${ctx.levelName}`, dSub: L.sub, dSegments: T.segments, dMotor: T.motor, dSensory: T.sensory, dClinical: T.clinical, dSpatial: L.spatial });
+    gist = T.clinical.split('。')[0] + '。';
   } else {
     const cuts = [...ctx.marked];
     const s = lesionSummary(ctx);
@@ -106,6 +108,7 @@ function renderLesion(ctx) {
       dMotor: s.motor, dSensory: s.sensory, dClinical: notes.join(''),
       dSpatial: SPATIAL[cuts[cuts.length - 1]],
     });
+    gist = $('dSegments').textContent;
   }
   renderClinicalCard([...ctx.marked][0]);
 }
@@ -114,6 +117,7 @@ function renderOverview() {
   $('dTags').innerHTML = '';
   setText(META.overview);
   $('dCard').classList.add('is-hidden');
+  gist = '';
 }
 
 function renderNode(id) {
@@ -125,40 +129,67 @@ function renderNode(id) {
     dSegments: minor ? `${minor} 为部分/变异参与，通路图中以虚线表示。` : '',
     dMotor: n.motor, dSensory: n.sensory, dClinical: n.clinical, dSpatial: SPATIAL[n.id],
   });
+  gist = `${STAGE_NAMES[n.stage]} · ${PlexusModel.segLabel(n.id)}`;
   renderClinicalCard(n.id);
 }
 
+// 字幕（投影模式下信息框收起时）用的一句话：损伤取临床说明的第一句，结构取层级和节段
+let gist = '';
+
 export function renderInspector(ctx) {
   trackLesion(ctx);
-  $('detailContent').classList.toggle('is-lesion', !!(ctx && ctx.isLesion));
+  $('info').classList.toggle('is-lesion', !!(ctx && ctx.isLesion));
   if (ctx && ctx.isLesion) renderLesion(ctx);
   else if (state.selectedId) renderNode(state.selectedId);
   else renderOverview();
-  syncDock();
+  $('caption').innerHTML = '';
+  $('caption').append(Object.assign(document.createElement('b'), { textContent: $('dTitle').textContent }), gist);
   animateIfChanged();
 }
 
-// 底部详情可收起：平时默认展开，自测时默认收起（题目无关的说明不占地方），两种场合各记各的
-function syncDock() {
-  const open = state.quizMode ? state.quizDock : state.dock;
-  $('dock').classList.toggle('collapsed', !open);
-  $('btnDock').textContent = open ? '收起详情 ▾' : '展开详情 ▴';
+// 页签：一次显示一节。「受累 / 支配」一节就是肢体图的摘要（limb.js 写进 #limbSummary），
+// 所以要在肢体图刷新之后再算哪些页签有内容（app.js 的 updateUI 最后调用）
+const PANES = ['sum', 'pos', 'func', 'clin', 'exam'];
+let infoTab = 'sum';
+const paneEl = k => document.querySelector(`.info-pane[data-pane="${k}"]`);
+const hasContent = k => k === 'exam' ? !$('dCard').classList.contains('is-hidden')
+  : k === 'sum' ? $('limbSummary').childElementCount > 0
+  : [...paneEl(k).querySelectorAll('p')].some(p => p.textContent.trim());
+
+export function syncInfo() {
+  const lesion = !!state.lesionKey || state.cuts.size > 0;
+  document.querySelector('.info-tab[data-tab="sum"]').textContent = state.quizMode ? '作答' : lesion ? '受累' : '支配';
+  const avail = PANES.filter(hasContent);
+  const cur = avail.includes(infoTab) ? infoTab : avail[0];
+  document.querySelectorAll('.info-tab[data-tab]').forEach(b => {
+    b.classList.toggle('is-hidden', !avail.includes(b.dataset.tab));
+    b.classList.toggle('active', b.dataset.tab === cur);
+    b.setAttribute('aria-selected', b.dataset.tab === cur);
+  });
+  PANES.forEach(k => paneEl(k).classList.toggle('on', k === cur));
+  // 收起：平时默认展开；投影模式和自测默认收起（字幕和题目已经占了注意力），三种场合各记各的
+  const open = infoOpen();
+  $('info').classList.toggle('collapsed', !open);
+  $('btnDock').textContent = open ? '收起' : '详情 ▴';
   $('btnDock').setAttribute('aria-expanded', open);
-  $('dockStripTitle').textContent = $('dTitle').textContent;
-  $('dockStripSub').textContent = $('dSub').textContent;
+  document.body.classList.toggle('info-collapsed', !open);
 }
+
+export function setInfoTab(k) { infoTab = k; syncInfo(); }
+
+const infoOpen = () => state.quizMode ? state.quizDock : state.present ? state.presentInfo : state.dock;
 
 export function toggleDock() {
   if (state.quizMode) state.quizDock = !state.quizDock;
+  else if (state.present) state.presentInfo = !state.presentInfo;
   else { state.dock = !state.dock; store.setPref('dock', state.dock); }
-  syncDock();
-  window.dispatchEvent(new Event('resize'));
+  syncInfo();
 }
 
-// 详情换了对象（而不是同一对象的重绘）时，各列错峰淡入
+// 信息框换了对象（而不是同一对象的重绘）时淡入
 let shownSig = null;
 function animateIfChanged() {
   const sig = ['dTitle', 'dSub', 'dSegments', 'dMotor'].map(id => $(id).textContent).join('|');
-  if (shownSig !== null && sig !== shownSig) riseIn(document.querySelectorAll('#detailContent > .info-block:not(.is-hidden)'));
+  if (shownSig !== null && sig !== shownSig) riseIn([$('info')]);
   shownSig = sig;
 }

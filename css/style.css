@@ -36,12 +36,13 @@
   --fs-h2: 20px;        /* 详情标题 */
 
   /* SVG 图内文字（viewBox 单位，随图缩放） */
-  --svg-header: 14px;
-  --svg-sub: 11.5px;
-  --svg-node: 13.5px;
-  --svg-node-sub: 11px;
-  --svg-coll: 11.5px;
-  --svg-coll-sub: 10.5px;
+  /* 通路图：1280×720 时缩放约 0.85，文字至少 14.5 个单位才能到 12 像素（docs/design-principles.md 第 5 节） */
+  --svg-header: 16.5px;
+  --svg-sub: 14.5px;
+  --svg-node: 16px;
+  --svg-node-sub: 14.5px;
+  --svg-coll: 15px;
+  --svg-coll-sub: 14.5px;
   --svg-zone: 12px;
   --svg-zone-big: 14px;
   --svg-view: 12.5px;
@@ -101,11 +102,11 @@ button { text-align: center; line-height: var(--lh-tight); }
 
 header {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px 16px;
-  padding: 8px 18px;
+  gap: 10px 14px;
+  padding: 0 18px;
+  min-height: 52px;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
   position: relative;
@@ -134,11 +135,49 @@ header {
 .brand h1 { font-size: var(--fs-h1); font-weight: 700; line-height: var(--lh-tight); letter-spacing: 0.02em; white-space: nowrap; }
 .brand-en { font-weight: 600; color: var(--muted); }
 /* 页面切换：普通链接，换网址重新打开页面；按类别分组（js/pages.js 的 GROUPS），组间一条竖线 */
-.atlas-switch .seg-btn { text-decoration: none; }
+.atlas-switch .seg-btn { text-decoration: none; white-space: nowrap; }
 .atlas-grp { display: contents; }
 .atlas-sep { width: 1px; align-self: stretch; margin: 6px 5px; background: var(--muted); opacity: .45; }
 
-.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.toolbar { display: flex; flex-wrap: nowrap; align-items: center; gap: 2px; }
+
+/* 文字按钮（各页共用）：没有底色和边框，当前项用强调色 */
+.txt-btn, .so-txt {
+  border: 0; background: none; padding: 4px 6px; cursor: pointer;
+  font: inherit; font-size: var(--fs-label); color: var(--muted); white-space: nowrap;
+}
+.txt-btn:hover, .so-txt:hover { color: var(--text); }
+.txt-btn.active, .txt-btn[aria-pressed="true"], .so-txt.active, .so-txt[aria-pressed="true"] { color: var(--accent); font-weight: 700; }
+.txt-btn:disabled, .so-txt:disabled { opacity: .35; cursor: default; }
+.txt-btn:focus-visible, .view-tab:focus-visible, .info-tab:focus-visible, .dd-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.txt-accent { color: var(--accent); font-weight: 600; }
+header .toolbar .txt-btn { font-size: var(--fs-body); color: var(--text); padding: 6px 8px; }
+header .toolbar .txt-btn.txt-accent, header .toolbar .txt-btn.active, header .toolbar .txt-btn[aria-pressed="true"],
+header .toolbar .txt-btn[aria-expanded="true"] { color: var(--accent); }
+
+/* 一级标签（各页共用）：文字加下划线，贴着顶栏底边 */
+.view-tabs { display: flex; gap: 22px; align-self: stretch; margin: 0 auto 0 12px; }
+.view-tab, .so-topic {
+  display: flex; align-items: center; gap: 6px; min-height: 52px; padding: 0 2px;
+  border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; background: none; white-space: nowrap;
+  font: inherit; font-size: var(--fs-title); font-weight: 600; color: var(--muted); cursor: pointer;
+}
+.view-tab:hover, .so-topic:hover { color: var(--text); }
+.view-tab.active, .so-topic.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* 临时浮层里的下拉（各页共用）：实色底、细边框、轻微阴影 */
+.dd { position: relative; }
+.dd-list, .so-grp.collapsed.open .so-dd {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 4px 16px rgb(0 0 0 / .10);
+}
+.dd-list { position: absolute; z-index: 25; top: calc(100% + 6px); right: 0; padding: 6px; display: flex; flex-direction: column; min-width: 120px; }
+.dd-item {
+  border: 0; background: none; text-align: left; white-space: nowrap; cursor: pointer; border-radius: 4px;
+  font: inherit; font-size: var(--fs-body); color: var(--text); padding: 6px 10px 6px 26px; position: relative;
+}
+.dd-item:hover { background: var(--surface-2); }
+.dd-item.active { color: var(--accent); font-weight: 600; }
+.dd-item.active::before { content: '✓'; position: absolute; left: 9px; }
 
 /* 帮助浮层（js/help.js，各页共用）：临时浮层——实色底、细边框、轻微阴影 */
 .help-host { position: relative; }
@@ -179,26 +218,13 @@ header {
 .btn.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 .quiz-box .btn, .cut-bar .btn { border-color: var(--border); }
 
-/* 顶栏右侧：学习模式（自测）单独强调，系统级低频操作收成图标 */
-.btn-mode { border-color: var(--accent); color: var(--accent); font-weight: 600; padding: 7px 16px; }
-.btn-mode:hover { background: var(--accent-soft); }
-.btn-mode.active { background: var(--accent); color: #fff; }
-[data-theme="dark"] .btn-mode.active { color: #0b1120; }
+/* 两段之间的竖线（损伤预设与手动切断之间） */
 .tool-sep { width: 1px; height: 16px; background: var(--border); margin: 0 6px; flex: none; }
-.icon-btn {
-  width: 30px; height: 30px; border: none; border-radius: 6px; background: transparent; color: var(--muted);
-  display: inline-grid; place-items: center; cursor: pointer; transition: all 0.16s;
-}
-.icon-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.icon-btn:hover { background: var(--surface-2); color: var(--text); }
-.icon-btn.active { background: var(--accent-soft); color: var(--accent); }
-.ico-sun, [data-theme="dark"] .ico-moon { display: none; }
-[data-theme="dark"] .ico-sun { display: block; }
 
-/* ---------- 工作台骨架：主舞台 | 上肢窗格，底部停靠详情 ---------- */
-/* 上肢窗格宽度：默认值 → 用户拖动的值（--limb-user）→ 反向题自测时自动放大 */
+/* ---------- 四层：顶栏 → 工具行 → 画布 | 右列（肢体图 + 信息框）→ 控制条 ---------- */
+/* 右列宽度：默认 360（通路图因此缩放约 0.85）→ 用户拖动的值（--limb-user）→ 反向题自测时自动放大 */
 .workbench {
-  --limb-w: var(--limb-user, clamp(350px, 31vw, 520px));
+  --limb-w: var(--limb-user, 360px);
   display: grid;
   grid-template-columns: minmax(0, 1fr) 7px min(var(--limb-w), 70vw);
   flex: 1 1 0;
@@ -220,77 +246,72 @@ body.resizing { cursor: col-resize; user-select: none; }
 body.resizing .workbench * { pointer-events: none; }
 body.resizing .splitter { pointer-events: auto; }
 
-.stage {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
+/* 工具行：左 = 损伤预设索引（主要导航，比右边大一档），右 = 随视图变化的显示控件 */
+.toolrow {
+  display: flex; align-items: center; gap: 16px; padding: 0 16px 0 12px; min-height: 46px;
+  border-bottom: 1px solid var(--border); background: var(--surface); position: relative; z-index: 15;
 }
-
-.stage-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 14px;
-  padding: 7px 14px;
-  border-bottom: 1px solid var(--border);
-}
-
-.lesion-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
-.pill-cut { color: var(--muted); }
-.lesion-label {
-  font-size: var(--fs-caption); font-weight: 600; color: var(--muted);
-  letter-spacing: var(--ls-caps); margin-right: 8px;
-}
-
+.lesion-bar { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: nowrap; align-items: center; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+.lesion-bar::-webkit-scrollbar { display: none; }
+.lesion-label { font-size: var(--fs-caption); font-weight: 600; color: var(--muted); letter-spacing: var(--ls-caps); margin-right: 6px; white-space: nowrap; }
 .pill {
-  border: none;
-  background: transparent;
-  color: var(--text);
-  padding: 8px 10px;
-  border-radius: 4px;
-  font-size: var(--fs-label);
-  font-weight: 500;
-  cursor: pointer;
-  box-shadow: inset 0 -2px 0 transparent;
-  transition: all 0.16s;
+  flex: none; border: none; background: transparent; color: var(--text); white-space: nowrap;
+  padding: 8px 9px; border-radius: 4px; font-size: var(--fs-lead); font-weight: 500; cursor: pointer;
+  box-shadow: inset 0 -2px 0 transparent; transition: all 0.16s;
 }
-
 .pill:hover { color: var(--lesion-color); background: var(--surface-2); }
 .pill.active {
-  color: var(--lesion-color);
-  font-weight: 600;
-  background: color-mix(in srgb, var(--lesion-color) 10%, transparent);
-  box-shadow: inset 0 -2px 0 var(--lesion-color);
+  color: var(--lesion-color); font-weight: 600;
+  background: color-mix(in srgb, var(--lesion-color) 10%, transparent); box-shadow: inset 0 -2px 0 var(--lesion-color);
 }
+.pill-cut { color: var(--muted); }
+.tool-right { flex: none; display: flex; align-items: center; gap: 4px; }
+.tool-right .txt-btn { font-size: var(--fs-label); }
+.tool-right .tog:not(.active) { text-decoration: line-through; text-decoration-color: color-mix(in srgb, currentColor 50%, transparent); }
+.tool-right .dd-btn, .tool-right #btnFocus3d:not(:disabled) { color: var(--text); }
 
-/* 画布左下角：直接作用于画布的显示开关 + 精简图例 */
-.stage-foot {
-  position: absolute; left: 12px; bottom: 8px; z-index: 2;
-  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
-  pointer-events: none;
-}
-.canvas-tools {
-  display: inline-flex; gap: 2px; padding: 2px; pointer-events: auto;
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  border: 1px solid var(--border); border-radius: 7px;
-}
-.chip-btn {
-  border: none; background: transparent; color: var(--muted); cursor: pointer;
-  font-size: var(--fs-caption); font-weight: 500; padding: 5px 10px; border-radius: 5px; transition: all 0.16s;
-}
-.chip-btn:hover { color: var(--text); background: var(--surface-2); }
-.chip-btn.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.stage { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.canvas { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+/* 图例：画布左下角一行小字（只在 2D） */
 .legend {
+  position: absolute; left: 14px; bottom: 8px; z-index: 2; pointer-events: none;
   display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px;
   font-size: var(--fs-caption); color: var(--muted);
 }
-.svg-wrap.is-hidden ~ .stage-foot .legend { display: none; }
 .legend-item { display: inline-flex; align-items: center; gap: 5px; }
 .swatch { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
 .swatch.dashed { height: 0; border-top: 2px dashed var(--muted); border-radius: 0; }
 .swatch.dotted { height: 0; border-top: 2px dotted var(--keep-color); border-radius: 0; }
+
+/* 字幕（压在画布上的标注）：投影模式下信息框收起时显示标题和一句话 */
+.caption {
+  display: none; position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 3; max-width: min(86%, 900px);
+  padding: 6px 14px; border-radius: 6px; text-align: center; pointer-events: none;
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  font-size: var(--fs-lead); line-height: var(--lh-base); color: var(--text);
+}
+.caption b { margin-right: 10px; }
+body.present.info-collapsed:not(.quiz) .caption:not(:empty) { display: block; }
+body.present.info-collapsed:not(.quiz) .hud-bottom { display: none; }
+
+/* 控制条：选了损伤显示部位步进条，手动切断显示已切断的结构；都没有时收起 */
+.ctlbar {
+  flex: none; display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 4px 16px;
+  border-top: 1px solid var(--border); background: var(--surface); overflow-x: auto; scrollbar-width: thin;
+}
+.ctl-label { font-size: var(--fs-caption); font-weight: 600; color: var(--muted); letter-spacing: var(--ls-caps); white-space: nowrap; }
+.level-bar { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+.steps { display: flex; align-items: center; }
+.steps i { width: 16px; height: 1px; background: var(--border); flex: none; }
+.step {
+  border: 0; background: none; cursor: pointer; white-space: nowrap; padding: 8px 8px;
+  font: inherit; font-size: var(--fs-body); color: var(--muted); box-shadow: inset 0 -2px 0 transparent;
+}
+.step:hover { color: var(--text); }
+.step.active { color: var(--lesion-color); font-weight: 600; box-shadow: inset 0 -2px 0 var(--lesion-color); }
+.ctl-keys { margin-left: auto; font-size: var(--fs-caption); color: var(--muted); white-space: nowrap; }
+.ctl-keys kbd { font: inherit; border: 1px solid var(--border); border-radius: 3px; padding: 0 4px; }
 
 .svg-wrap {
   position: relative;
@@ -298,7 +319,7 @@ body.resizing .splitter { pointer-events: auto; }
   min-height: 0;
   overflow: hidden;
   display: flex;
-  padding: 6px 10px 34px;
+  padding: 4px 8px 30px;
 }
 
 svg#plexus {
@@ -322,24 +343,8 @@ svg#plexus {
 .viewport3d:active { cursor: grabbing; }
 canvas#scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 
-.hud-top {
-  position: absolute; top: 10px; left: 12px; right: 12px;
-  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px;
-  pointer-events: none;
-}
-.hud-group {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
-  pointer-events: auto;
-  background: rgba(16, 25, 43, 0.78); border: 1px solid #243454; padding: 5px 8px; border-radius: 10px;
-}
-.hud-pill {
-  border: 1px solid #243454; background: rgba(23, 35, 59, 0.9); color: #e9f0fb;
-  padding: 6px 12px; border-radius: 999px; font-size: var(--fs-label); font-weight: 500; cursor: pointer; transition: all 0.15s;
-}
-.hud-pill:hover { border-color: #38bdf8; }
-.hud-pill.active { background: #38bdf8; border-color: #38bdf8; color: #05101d; font-weight: 600; }
 .hud-bottom {
-  position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 24px);
+  position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 24px);
   pointer-events: none; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   font-size: var(--fs-label); line-height: var(--lh-base); color: #8ea1be;
   background: rgba(16, 25, 43, 0.78); border: 1px solid #243454; padding: 6px 12px; border-radius: 10px;
@@ -417,9 +422,9 @@ canvas#scene { position: absolute; inset: 0; width: 100%; height: 100%; display:
 .limb-pane {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
   min-height: 0;
-  padding: 8px 14px 10px;
+  padding: 8px 16px 10px;
 }
 
 .limb-header {
@@ -466,11 +471,13 @@ canvas#scene { position: absolute; inset: 0; width: 100%; height: 100%; display:
 .seg-solid .seg-btn.active { background: var(--surface); color: var(--accent); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14); }
 
 .limb-svg-box {
-  flex: 1 1 0;
-  min-height: 54%;
+  flex: 0 0 clamp(190px, 34vh, 320px);
+  min-height: 0;
   display: flex;
   position: relative;
 }
+/* 信息框收起时，肢体图占满右列 */
+body.info-collapsed .limb-svg-box { flex: 1 1 0; }
 
 svg#limbSvg {
   width: 100%;
@@ -541,11 +548,13 @@ svg#limbSvg {
   line-height: var(--lh-tight);
 }
 .limb-status:has(#limbCaption:empty) { display: none; }
+/* 信息框展开时标题已经在框里，肢体图下的说明只在收起后出现 */
+body:not(.info-collapsed) .limb-status { display: none; }
 
 /* 当前状态摘要：每行 = 小标题（带图例色块）+ 名称标签或一句话 */
 .limb-summary {
   display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 10px; align-items: start;
-  overflow-y: auto; scrollbar-width: thin; flex: 0 1 auto; min-height: 0;
+  min-height: 0;
 }
 .limb-summary:empty { display: none; }
 .sum-row { display: contents; }
@@ -587,34 +596,11 @@ svg#limbSvg {
 .mini-chip.pick { background: var(--accent-soft); }
 .mini-chip.more { background: transparent; color: var(--muted); border-style: solid; font-weight: 500; }
 
-/* ---------- 底部停靠栏：横向分栏的结构详情 ---------- */
-.dock {
-  position: relative;
-  display: flex;
-  flex: none;
-  height: clamp(190px, 27vh, 300px);
-  min-height: 0;
-  background: var(--bg);
-  border-top: 1px solid var(--border);
-}
-
-#detailContent {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-}
-
-/* 收起后只留一行：当前对象的名称 + 展开按钮 */
-.dock-strip { position: absolute; top: 6px; right: 10px; z-index: 3; display: flex; align-items: center; gap: 10px; }
-.dock-strip strong, .dock-strip span { display: none; }
-.dock-strip .btn { padding: 4px 10px; background: var(--bg); }
-.dock.collapsed { height: auto; }
-.dock.collapsed #detailContent { display: none; }
-.dock.collapsed .dock-strip { position: static; flex: 1; padding: 6px 12px 6px 18px; }
-.dock.collapsed .dock-strip strong { display: block; font-size: var(--fs-body); }
-.dock.collapsed .dock-strip span { display: block; flex: 1; min-width: 0; font-size: var(--fs-label); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
+/* ---------- 信息框（右列肢体图下方，排在留白处：无底块，标题行下一条细线） ---------- */
+.info { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; border-top: 1px solid var(--border); padding-top: 10px; margin-top: 2px; }
+.info-head { flex: none; }
 .tag-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag-row:empty { display: none; }
 .tag {
   font-size: var(--fs-caption);
   font-weight: 600;
@@ -624,43 +610,32 @@ svg#limbSvg {
   color: var(--accent);
 }
 .tag.lesion { background: rgba(220, 38, 38, 0.14); color: var(--lesion-color); }
-
-.dock h2 { font-size: var(--fs-h2); font-weight: 700; line-height: var(--lh-tight); letter-spacing: 0.01em; }
-.tag-row + h2 { margin-top: 7px; }
-.dock .en-name { font-size: var(--fs-label); color: var(--muted); margin: 2px 0 4px; }
-
-.info-block {
-  flex: 1 1 0;
-  min-width: 0;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  padding: 12px 18px 14px;
-  border-left: 1px solid var(--border);
+.info h2 { font-size: var(--fs-h2); font-weight: 700; line-height: var(--lh-tight); letter-spacing: 0.01em; }
+.tag-row + h2 { margin-top: 6px; }
+.info .en-name { font-size: var(--fs-label); color: var(--muted); margin: 2px 0 2px; }
+.info-gist { font-size: var(--fs-body); line-height: var(--lh-base); margin-top: 4px; }
+.info-gist:empty { display: none; }
+.info-tabs { flex: none; display: flex; align-items: center; gap: 2px; margin-top: 8px; border-bottom: 1px solid var(--border); }
+.info-tab {
+  border: 0; background: none; cursor: pointer; white-space: nowrap; padding: 7px 6px;
+  font: inherit; font-size: var(--fs-label); color: var(--muted); box-shadow: inset 0 -2px 0 transparent;
 }
-.info-block:first-child { border-left: none; }
-/* 按信息量分配宽度：概览 | 运动+感觉 | 临床 | 查体（最宽） */
-.dock-head { flex-grow: 1.15; }
-.dock-func { flex-grow: 1.2; }
-.dock-clin { flex-grow: 1.1; }
-/* 损伤模式：运动/感觉/临床的说明更长，查体条目更少，宽度向前三列倾斜 */
-.is-lesion .dock-head { flex-grow: 1.4; }
-.is-lesion .dock-func { flex-grow: 1.9; }
-.is-lesion .dock-clin { flex-grow: 1.6; }
-.is-lesion .clinical-card { flex-grow: 2.1; }
-.info-sec + .info-sec, .dock-head .info-sec { margin-top: 12px; }
-
-.info-block h3 {
-  font-size: var(--fs-caption);
-  font-weight: 600;
-  letter-spacing: var(--ls-caps);
-  color: var(--muted);
-  margin-bottom: 5px;
-}
-
-.info-block p { font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text); }
-.info-block p:empty { display: none; }
-.tag-row:empty { display: none; }
-.dock-head .seg-note { color: var(--muted); font-size: var(--fs-label); }
+.info-tab:hover { color: var(--text); }
+.info-tab.active { color: var(--accent); font-weight: 600; box-shadow: inset 0 -2px 0 currentColor; }
+.info-toggle { margin-left: auto; padding-right: 0; }
+.info-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; padding-top: 8px; }
+.info-pane { display: none; }
+.info-pane.on { display: block; }
+.info-pane h3 { font-size: var(--fs-caption); font-weight: 600; letter-spacing: var(--ls-caps); color: var(--muted); margin-bottom: 3px; }
+.info-pane p + h3 { margin-top: 10px; }
+.info-pane p { font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text); }
+.info-pane p:empty { display: none; }
+/* 收起（I）：只留「受累 / 支配 / 作答」一节和展开按钮 */
+.info.collapsed .info-head, .info.collapsed .info-tab { display: none; }
+.info.collapsed .info-tabs { border-bottom: 0; margin-top: 0; }
+.info.collapsed .info-pane { display: none; }
+.info.collapsed .info-pane[data-pane="sum"] { display: block; }
+.info.collapsed { border-top: 0; padding-top: 0; flex: 0 1 auto; }
 
 /* 自测条：横跨主工作区上方。左 = 题库与成绩，中 = 题目 / 选项 / 反馈，右 = 操作（位置固定） */
 .quiz-box {
@@ -689,9 +664,6 @@ svg#limbSvg {
 [data-theme="dark"] .quiz-feedback.ok { color: #34d399; }
 [data-theme="dark"] .quiz-feedback.err { color: #fca5a5; }
 
-/* 损伤部位（平面）选择条 */
-.level-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex-basis: 100%; }
-.level-bar .seg-btn.active { color: var(--lesion-color); }
 
 /* 上肢图 */
 .limb-fill { fill: var(--surface); }
@@ -749,58 +721,64 @@ svg#limbSvg {
     --fs-title: 17px;
     --fs-h1: 19px;
     --fs-h2: 24px;
-    --svg-header: 15.5px;
-    --svg-sub: 12.5px;
-    --svg-node: 14.5px;
-    --svg-node-sub: 11.5px;
-    --svg-coll: 12px;
-    --svg-coll-sub: 11px;
+    --svg-header: 17.5px;
+    --svg-sub: 15.5px;
+    --svg-node: 17px;
+    --svg-node-sub: 15.5px;
+    --svg-coll: 16px;
+    --svg-coll-sub: 15.5px;
     --svg-zone: 12.5px;
     --svg-zone-big: 15px;
     --svg-view: 13.5px;
   }
   body.present .legend { display: none; }
-  body.present .btn, body.present .pill { padding: 8px 13px; }
-  body.present .chip-btn { padding: 6px 12px; }
+  body.present .btn { padding: 8px 13px; }
   body.present .seg-btn { padding: 7px 12px; }
   body.present .mini-chip { padding: 3px 10px; }
-  body.present .dock { height: clamp(220px, 30vh, 380px); }
+  body.present header .toolbar .txt-btn { padding: 6px 6px; }
+  body.present .search { flex-basis: 170px; }
 }
 
-/* ---------- 窄屏：解除整屏锁定，窗格纵向堆叠 ---------- */
+/* ---------- 窄屏：解除整屏锁定，依次是顶栏、工具行、控制条、主图、肢体图、信息框 ---------- */
 @media screen and (max-width: 1100px) {
-  .workbench { --limb-w: var(--limb-user, 330px); }
-  .dock { height: clamp(190px, 27vh, 300px); }
+  .workbench { --limb-w: var(--limb-user, 320px); }
+  .brand-en { display: none; }
+  header { gap: 8px 10px; padding: 0 12px; }
+  .view-tabs { gap: 12px; margin-left: 2px; }
+  .view-tab { font-size: var(--fs-lead); }
+  .search { flex-basis: 110px; min-width: 90px; }
+  header .toolbar .txt-btn { padding: 6px 5px; }
+  .toolrow { gap: 8px; padding-right: 10px; }
   .quiz-box { grid-template-columns: minmax(0, 1fr) auto; }
   .quiz-side { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; }
 }
-@media screen and (max-width: 860px) {
+@media screen and (max-width: 900px) {
   body { height: auto; min-height: 100dvh; overflow: visible; }
-  .workbench, body.quiz-reverse .workbench { grid-template-columns: 1fr; flex: none; }
+  header { flex-wrap: wrap; padding: 4px 12px 8px; }
+  .view-tabs { margin-left: 0; }
+  .search { order: 9; flex: 1 1 100%; max-width: none; }
+  .workbench, body.quiz-reverse .workbench { display: flex; flex-direction: column; flex: none; }
   .splitter { display: none; }
-  .limb-summary { max-height: none; }
+  .tool-right .tog, .tool-right #btnFocus3d { display: none; }
   /* 反向题：作答的上肢图排在通路图前面，紧接题目 */
   body.quiz-reverse .limb-pane { order: -1; }
   .quiz-box { position: sticky; top: 0; z-index: 15; grid-template-columns: 1fr; }
   .quiz-actions { flex-direction: row; }
-  .stage { height: min(62vh, 560px); border-bottom: 1px solid var(--border); }
-  .limb-svg-box { flex: none; }
-  svg#limbSvg { height: auto; max-width: 520px; margin: 0 auto; }
-  .dock { height: auto; flex-direction: column; }
-  #detailContent { flex-direction: column; }
-  .info-block { border-left: none; border-top: 1px solid var(--border); overflow: visible; padding-bottom: 12px; }
-  .info-block:first-child { border-top: none; }
+  .stage { border-bottom: 1px solid var(--border); }
+  .ctlbar { order: -1; border-top: 0; border-bottom: 1px solid var(--border); }
+  .ctl-keys { display: none; }
+  /* 通路图保持至少 900 宽（字号不低于门槛），左右拖动查看 */
+  .svg-wrap { height: 540px; flex: none; overflow-x: auto; padding-bottom: 6px; }
+  svg#plexus { min-width: 900px; }
+  .legend { position: static; padding: 4px 14px 8px; }
+  .viewport3d { height: 62vh; flex: none; }
+  .limb-svg-box, body.info-collapsed .limb-svg-box { flex: none; height: 320px; }
+  .info-body { overflow: visible; }
 }
 @media screen and (max-width: 640px) {
-  header { padding: 8px 12px; }
   .brand h1 { font-size: var(--fs-title); }
   .brand-en { display: none; } /* 窄屏只留中文名 */
-  .stage { height: auto; }
-  .svg-wrap { overflow-x: auto; height: 340px; flex: none; }
-  .viewport3d { height: 60vh; flex: none; }
-  svg#plexus { min-width: 640px; }
-  .stage-foot { position: static; padding: 4px 14px 8px; }
-  .svg-wrap { padding-bottom: 6px; }
+  .lesion-label { display: none; }
 }
 
 /* ---------- 打印讲义：浅色、单栏通路图 + 上肢图与说明并排 ---------- */
@@ -817,20 +795,23 @@ svg#limbSvg {
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body, body.present { display: block; min-height: 0; height: auto; overflow: visible; background: #fff; }
   header { padding: 0 0 8px; border-bottom: 1px solid var(--border); }
-  .toolbar, #viewTabs, .stage-foot, .viewport3d, .quiz-box, #limbModeTabs, .pulse-edge, .splitter, .dock-strip,
-  .pill:not(.active), #levelBar .seg-btn:not(.active), body:not(.has-lesion) .lesion-bar { display: none !important; }
+  .toolbar, #viewTabs, .legend, .caption, .viewport3d, .quiz-box, #limbModeTabs, .pulse-edge, .splitter, .tool-right,
+  .info-tabs, .ctl-keys, .pill:not(.active), #levelBar .step:not(.active), #levelBar i, body:not(.has-lesion) .toolrow { display: none !important; }
+  .toolrow, .ctlbar { border: none; min-height: 0; padding: 2px 0; }
   .workbench { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-top: 10px; }
-  .limb-summary { max-height: none; overflow: visible; }
-  .dock.collapsed #detailContent { display: grid; }
   .stage { grid-column: 1 / -1; break-inside: avoid; }
-  .stage-bar { border-bottom: none; }
   .svg-wrap, .svg-wrap.is-hidden { display: flex !important; min-height: 0; overflow: visible; padding: 4px; }
   svg#plexus { height: auto; }
-  .limb-pane { break-inside: avoid; }
-  .limb-svg-box { flex: none; }
+  /* 肢体图在左，信息框在右，各占半页 */
+  .limb-pane { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; align-items: start; padding: 0; }
+  .limb-header, .limb-svg-box, .limb-status { grid-column: 1; }
+  .limb-svg-box, body.info-collapsed .limb-svg-box { flex: none; height: 300px; }
   svg#limbSvg { height: auto; }
-  .dock { display: block; height: auto; border-top: 1px solid var(--border); background: none; }
-  #detailContent { display: grid; grid-template-columns: 1fr 1fr; }
-  .info-block { overflow: visible; border-left: none; padding: 8px 0; break-inside: avoid; }
+  .l3-tools { display: none !important; }
+  /* 打印时信息框各节全部展开 */
+  .info, .info.collapsed { display: block; grid-column: 2; grid-row: 1 / span 3; border-top: none; }
+  .info.collapsed .info-head { display: block; }
+  .info-body { overflow: visible; }
+  .info-pane, .info.collapsed .info-pane { display: block; break-inside: avoid; margin-bottom: 8px; }
   .mini-chip { border-color: var(--border); }
 }

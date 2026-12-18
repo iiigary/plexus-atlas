@@ -26,9 +26,9 @@ const captionEl = document.getElementById('hud3dCaption');
 const V3 = META.view3d || {};
 const defaultCaption = V3.caption || '';
 captionEl.textContent = defaultCaption;
-// 预设视角按钮（「聚焦当前」和分隔线之后），由各图谱的 META.view3d.presets 决定
+// 预设视角（工具行「视角」下拉里），由各图谱的 META.view3d.presets 决定
 document.getElementById('camPresets').insertAdjacentHTML('beforeend', (V3.presets || []).map((p, i) =>
-  `<button class="hud-pill${i ? '' : ' active'}" data-cam="${p.cam}"${p.title ? ` title="${p.title}"` : ''}>${p.label}</button>`).join(''));
+  `<button class="dd-item${i ? '' : ' active'}" role="menuitemradio" data-cam="${p.cam}"${p.title ? ` title="${p.title}"` : ''}>${p.label}</button>`).join(''));
 
 // 数据按右侧肢体书写（外侧为正）；把外侧取反，右侧肢体就出现在画面左侧，如同面对患者
 const V = p => new THREE.Vector3(-p[0], p[1], p[2]);
@@ -292,7 +292,7 @@ function presetGoal(name) {
 function markPreset(name) {
   activePreset = name;
   focusBtn.classList.remove('active');
-  document.querySelectorAll('#camPresets .hud-pill').forEach(b => b.classList.toggle('active', b.dataset.cam === name));
+  document.querySelectorAll('#camPresets .dd-item').forEach(b => b.classList.toggle('active', b.dataset.cam === name));
 }
 
 export function setCamPreset(name) {
@@ -724,7 +724,9 @@ function updateLabels() {
     tmp.copy(pos).project(camera);
     const x = ((tmp.x + 1) / 2) * w, y = ((1 - tmp.y) / 2) * h;
     if (tmp.z > 1 || tmp.z < -1 || x < -40 || x > w + 40 || y < -20 || y > h + 40) { hide(el); return; }
-    if (el._text !== el.textContent) { el._text = el.textContent; el._w = el.offsetWidth; el._h = el.offsetHeight; }
+    // 宽度按文字和样式缓存：当前部位的标签用 ::before 加「✂ 」，变宽了要重新量
+    const key = el.textContent + '|' + el.className;
+    if (el._text !== key) { el._text = key; el._w = el.offsetWidth; el._h = el.offsetHeight; }
     items.push({ el, x, y, movable, pri: pri + (el._shown ? 3 : 0) });
   };
   Object.values(nodeObjs).forEach(o => add(o.label, o.pos, o.showLabel, o.pri, o.pri >= 40));
@@ -735,6 +737,13 @@ function updateLabels() {
 
   items.sort((a, b) => b.pri - a.pri);
   const placed = [];
+  // 画布底部的说明和投影字幕也算占位，标签不压上去
+  const vr = canvas.getBoundingClientRect();
+  for (const el of [captionEl, document.getElementById('caption')]) {
+    if (!el || !el.textContent || el.offsetParent === null || getComputedStyle(el).display === 'none') continue;
+    const cr = el.getBoundingClientRect();
+    placed.push({ x0: cr.left - vr.left - 4, x1: cr.right - vr.left + 4, y0: cr.top - vr.top - 4, y1: cr.bottom - vr.top + 4 });
+  }
   let used = 0;
   const free = r => r.x0 > 0 && r.x1 < w && r.y0 > 0 && r.y1 < h
     && !placed.some(p => r.x0 < p.x1 && r.x1 > p.x0 && r.y0 < p.y1 && r.y1 > p.y0);

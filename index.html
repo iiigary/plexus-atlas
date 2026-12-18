@@ -157,13 +157,14 @@
         <span id="limbCaption"></span>
       </div>
 
-      <!-- 信息框：标题、一句话，下面按页签一次显示一节。收起（I）后只留「受累 / 支配」 -->
+      <!-- 信息框：标题、一句结论、关键数字和「证据」，下面按页签一次显示一节。收起（I）后只留「受累 / 支配」 -->
       <div class="info" id="info">
         <div class="info-head">
           <div class="tag-row" id="dTags"></div>
           <h2 id="dTitle">臂丛神经</h2>
           <div class="en-name" id="dSub">Brachial Plexus</div>
-          <p class="info-gist" id="dSegments"></p>
+          <p class="info-gist" id="dGist"></p>
+          <p class="info-key" id="dKey"></p>
         </div>
         <div class="info-tabs" id="infoTabs" role="tablist" aria-label="详情">
           <button class="info-tab" data-tab="sum" role="tab">受累</button>
@@ -171,17 +172,19 @@
           <button class="info-tab" data-tab="func" role="tab">运动感觉</button>
           <button class="info-tab" data-tab="clin" role="tab">临床</button>
           <button class="info-tab" data-tab="exam" role="tab">查体</button>
+          <button class="info-tab info-ev is-hidden" id="btnEvidence" data-tab="ev" role="tab">证据</button>
           <button class="txt-btn info-toggle" id="btnDock" aria-expanded="true" aria-controls="info" title="收起详情 · I">收起</button>
         </div>
         <div class="info-body">
           <section class="info-pane" data-pane="sum"><div class="limb-summary" id="limbSummary"></div></section>
-          <section class="info-pane" data-pane="pos"><p id="dSpatial"></p></section>
+          <section class="info-pane" data-pane="pos"><p class="info-site" id="dSegments"></p><p id="dSpatial"></p></section>
           <section class="info-pane" data-pane="func">
             <h3>运动</h3><p id="dMotor"></p>
             <h3>感觉</h3><p id="dSensory"></p>
           </section>
           <section class="info-pane" data-pane="clin"><p id="dClinical"></p></section>
           <section class="info-pane clinical-card" data-pane="exam" id="dCard"><dl id="dCardBody"></dl></section>
+          <section class="info-pane info-evidence" data-pane="ev" id="dEvidence"></section>
         </div>
       </div>
     </section>

@@ -15,3 +15,7 @@ export const {
 } = pack;
 // 只有带 3D 解剖视图的图谱有损伤标记位置
 export const LESION_SITES = pack.LESION_SITES || {};
+// 信息框的一句结论、关键数字和证据（各图谱的 summary.js）
+export const LESION_SUMMARY = pack.LESION_SUMMARY || {};
+export const NODE_SUMMARY = pack.NODE_SUMMARY || {};
+export const REFS = pack.REFS || {};

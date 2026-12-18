@@ -4,6 +4,7 @@ export { PlexusModel } from './model.js';
 export { STAGES, NODES, EDGES, SPATIAL, STAGE_NAMES, nodeMap } from './nodes.js';
 export { LIMB, LIMB_ZONES } from './limb.js';
 export { LESIONS } from './lesions.js';
+export { LESION_SUMMARY, NODE_SUMMARY, REFS } from './summary.js';
 export { CLINICAL, SEARCH_ALIASES } from './clinical.js';
 export { QUIZ_BANK, CASES } from './quiz.js';
 export { LESION_SITES } from './lesion-sites.js';

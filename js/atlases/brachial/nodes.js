@@ -27,7 +27,7 @@ export const NODES = [
   { id: 't1', stage: 'root', x: 70, y: 500, w: 96, h: 44, label: 'T1 神经根', sub: '第1胸神经前支', en: 'T1 Anterior Ramus',
     motor: '主要支配手部精细内在肌（骨间肌、蚓状肌、鱼际肌）',
     sensory: '上臂及前臂内侧近端（T1 皮节）',
-    clinical: '眼部交感节前纤维主要经 T1（C8–T2）前根和白交通支进入交感干，不进入下干。所以 T1 根性撕脱伴同侧 Horner 综合征，而单纯下干损伤没有。' },
+    clinical: '眼部交感节前纤维主要经 T1（C8–T2）前根和白交通支进入交感干，不进入下干。所以 T1 根性撕脱常伴同侧 Horner 综合征，而单纯下干损伤通常没有。' },
 
   // Trunks
   { id: 'upper_trunk', stage: 'trunk', x: 255, y: 165, w: 108, h: 48, label: '上干', sub: 'Upper Trunk', en: 'Superior / Upper Trunk',
@@ -41,7 +41,7 @@ export const NODES = [
   { id: 'lower_trunk', stage: 'trunk', x: 255, y: 455, w: 108, h: 48, label: '下干', sub: 'Lower Trunk', en: 'Inferior / Lower Trunk',
     motor: '全部手内在肌及尺侧屈腕/屈指肌',
     sensory: '上臂/前臂内侧、尺侧 1.5 指（C8–T1 皮节）',
-    clinical: '跨越第 1 肋，易受颈肋或肺尖肿瘤压迫；过度上牵上肢可致 Klumpke 麻痹。单纯下干损伤不出现 Horner 征；肺尖（Pancoast）瘤常伴 Horner 征，是因为肿瘤同时侵犯了交感干和星状神经节，并非根性撕脱。' },
+    clinical: '跨越第 1 肋，易受颈肋或肺尖肿瘤压迫；过度上牵上肢可致 Klumpke 麻痹。单纯下干损伤通常不出现 Horner 征；肺尖（Pancoast）瘤常伴 Horner 征，是因为肿瘤同时侵犯了交感干和星状神经节，并非根性撕脱。' },
 
   // Divisions
   { id: 'up_ant', stage: 'division', x: 450, y: 130, w: 106, h: 40, label: '上干前股', sub: 'Anterior', en: 'Anterior Division (Upper)', divisionType: 'ant',
@@ -103,19 +103,19 @@ export const NODES = [
   { id: 'ulnar', stage: 'branch', x: 885, y: 510, w: 144, h: 48, label: '尺神经', sub: 'Ulnar Nerve', en: 'Ulnar Nerve (C8–T1)',
     motor: '尺侧腕屈肌、指深屈肌尺侧半、小鱼际肌、骨间肌、第 3–4 蚓状肌、拇收肌',
     sensory: '手掌尺侧及尺侧 1.5 指掌面（小指及环指尺侧半）、手背尺侧 2.5 指',
-    clinical: '内侧束的延续，常另有 C7 纤维经外侧束的交通支加入。经肱骨内上髁后方尺神经沟。腕部（Guyon 管）损伤呈典型“爪形手”；肘部损伤因环、小指指深屈肌同时瘫痪，爪形反而较轻（尺神经悖论）。Froment 征（拇、示指夹纸时拇指指间关节屈曲）阳性。' },
+    clinical: '内侧束的延续，经肱骨内上髁后方尺神经沟。腕部（Guyon 管）损伤呈典型“爪形手”；肘部损伤因环、小指指深屈肌同时瘫痪，爪形反而较轻（尺神经悖论）。Froment 征（拇、示指夹纸时拇指指间关节屈曲）阳性。' },
 
   // Collaterals（第二行文字是节段，由模型推导，不在这里写）
   { id: 'dorsal_scapular', stage: 'collateral', x: 160, y: 66, w: 84, h: 34, label: '肩胛背神经', en: 'Dorsal Scapular Nerve',
-    motor: '大、小菱形肌，肩胛提肌', sensory: '纯运动神经', clinical: '直接发自 C5 前支（紧邻椎间孔），穿中斜角肌下行。菱形肌受累说明损伤在上干近端、紧贴椎间孔，高度提示 C5 根性撕脱，是鉴别根性撕脱与上干损伤的线索之一；但它发自后根神经节远端，确认节前损伤还要看感觉神经动作电位、颈椎旁肌肌电图和 MRI/CT 脊髓造影。' },
+    motor: '大、小菱形肌，肩胛提肌', sensory: '纯运动神经', clinical: '多直接发自 C5 前支（约 85%，可有 C4 参与，紧邻椎间孔），穿中斜角肌下行。菱形肌受累说明损伤在上干近端、紧贴椎间孔，高度提示 C5 根性撕脱，是鉴别根性撕脱与上干损伤的线索之一；但它发自后根神经节远端，确认节前损伤还要看感觉神经动作电位、颈椎旁肌肌电图和 MRI/CT 脊髓造影。' },
   { id: 'long_thoracic', stage: 'collateral', dock: 'gap', x: 160, y: 260, w: 72, h: 38, label: '胸长神经', en: 'Long Thoracic Nerve',
-    motor: '前锯肌', sensory: '纯运动神经', clinical: '由 C5–C7 根直接发出，沿胸侧壁下行，乳腺/腋窝清扫或重物压肩易损伤，致典型“翼状肩胛”。' },
+    motor: '前锯肌', sensory: '纯运动神经', clinical: '多由 C5–C7 根直接发出（C7 支可缺），沿胸侧壁下行，乳腺/腋窝清扫或重物压肩易损伤，致典型“翼状肩胛”。' },
   { id: 'suprascapular', stage: 'collateral', x: 345, y: 66, w: 84, h: 34, label: '肩胛上神经', en: 'Suprascapular Nerve',
     motor: '冈上肌（与三角肌一起完成肩外展，并稳定肱骨头）、冈下肌（肩外旋）', sensory: '盂肱关节、肩锁关节的感觉（一般没有皮支）', clinical: '经肩胛上横韧带下方的肩胛切迹进入冈上窝，再绕冈盂切迹至冈下窝。上干损伤（Erb 麻痹）时常受累；在冈盂切迹处受压（排球运动员、盂唇旁囊肿）只累及冈下肌。“冈上肌启动外展 0–15°”是旧说法，肌电研究显示它与三角肌几乎同时激活。' },
   { id: 'subclavius_n', stage: 'collateral', x: 348, y: 248, w: 92, h: 34, label: '锁骨下肌神经', en: 'Nerve to Subclavius',
     motor: '锁骨下肌', sensory: '纯运动神经', clinical: '发自上干前面，在锁骨后方下行；可发出副膈神经。' },
   { id: 'lat_pectoral', stage: 'collateral', x: 762, y: 66, w: 88, h: 34, label: '胸外侧神经', en: 'Lateral Pectoral Nerve',
-    motor: '胸大肌（主要为锁骨部）', sensory: '无皮肤感觉', clinical: '发自外侧束，穿锁胸筋膜进入胸大肌深面。' },
+    motor: '胸大肌（主要为锁骨部）', sensory: '无皮肤感觉', clinical: '本图按教材画在外侧束上；解剖研究中多在外侧束形成之前就从上、中干前股发出（一组 100 例中 88%），穿锁胸筋膜进入胸大肌深面。' },
   { id: 'upper_subscapular', stage: 'collateral', x: 762, y: 232, w: 88, h: 34, label: '上肩胛下神经', en: 'Upper Subscapular Nerve',
     motor: '肩胛下肌上部', sensory: '纯运动神经', clinical: '发自后束，是后束口诀 ULTRA 里的 U。' },
   { id: 'thoracodorsal', stage: 'collateral', x: 762, y: 272, w: 88, h: 34, label: '胸背神经', en: 'Thoracodorsal Nerve',
@@ -143,7 +143,7 @@ export const NODES = [
 // 空间位置关系（检查器「空间位置关系」一栏）
 export const SPATIAL = {
   pin: '桡神经在肱骨外上髁前方分出深支，穿旋后肌两层之间绕桡骨颈转到前臂背侧，延续为骨间后神经。',
-  srn: '桡神经在肘部分出的浅支，沿肱桡肌深面、桡动脉外侧下行，在腕上约 7 cm 处转到手背。',
+  srn: '桡神经在肘部分出的浅支，沿肱桡肌深面、桡动脉外侧下行，在桡骨茎突近侧约 8 cm 处穿出深筋膜转到手背。',
   ain: '在肘下方、旋前圆肌两头之间自正中神经后面发出，伴骨间前动脉沿骨间膜前面下行至旋前方肌。',
   c5: '自 C4–C5 椎间孔穿出，位于前、中斜角肌间隙最上方。',
   c6: '自 C5–C6 椎间孔穿出，斜向外下方与 C5 汇合为上干。',
@@ -171,7 +171,7 @@ export const SPATIAL = {
   long_thoracic: '由 C5–C7 前支在根部发出：C5、C6 支多穿过中斜角肌，C7 支走在中斜角肌前方；三支汇合后经臂丛和腋动脉后方，沿胸侧壁垂直下行至前锯肌。',
   thoracodorsal: '发自腋动脉后方的后束，沿肩胛下肌前面向后下方（-Z）至背阔肌。',
   dorsal_scapular: '自 C5 神经根发出，穿中斜角肌向后下方（-Z）行至肩胛骨内侧缘深面。',
-  lat_pectoral: '发自外侧束，向前（+Z）穿锁胸筋膜进入胸大肌深面。',
+  lat_pectoral: '多发自上、中干前股（本图按教材画在外侧束上），向前（+Z）穿锁胸筋膜进入胸大肌深面。',
   med_pectoral: '发自内侧束，向前（+Z）穿胸小肌后进入胸大肌。',
   subclavius_n: '自上干前面发出，向前下方（+Z）在锁骨后方至锁骨下肌。',
   upper_subscapular: '发自后束后面，向后（-Z）进入肩胛下肌上部。',

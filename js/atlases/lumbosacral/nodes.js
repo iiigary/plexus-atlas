@@ -37,7 +37,7 @@ export const NODES = [
   // 腰丛：L1–L2 的小分支画成小框，第二行是节段
   { id: 'iliohypogastric', stage: 'subbranch', col: 1, x: 300, y: 66, w: 124, h: 32, label: '髂腹下神经', en: 'Iliohypogastric Nerve',
     motor: '腹内斜肌、腹横肌', sensory: '耻骨上区皮肤，外侧皮支到臀外上部',
-    clinical: '主要来自 L1，T12 常有少量参与。' },
+    clinical: '主要来自 L1，可有 T12 参与，变异大。' },
   { id: 'ilioinguinal', stage: 'subbranch', col: 1, x: 300, y: 104, w: 124, h: 32, label: '髂腹股沟神经', en: 'Ilioinguinal Nerve',
     motor: '腹内斜肌、腹横肌', sensory: '腹股沟区、股内侧上部、阴囊（大阴唇）前部',
     clinical: '经腹股沟管走行，与精索（子宫圆韧带）伴行。' },
@@ -49,7 +49,7 @@ export const NODES = [
     clinical: '在髂前上棘内侧、腹股沟韧带下方受压，即感觉异常性股痛：大腿前外侧麻木、烧灼感，没有肌无力。' },
   { id: 'psoas_n', stage: 'subbranch', col: 1, x: 300, y: 218, w: 124, h: 32, label: '腰大肌肌支', en: 'Muscular Branches to Psoas Major',
     motor: '腰大肌', sensory: '无',
-    clinical: '直接由 L1–L3 前支发出，不经股神经。所以股神经损伤时屈髋仍保留腰大肌的力量。' },
+    clinical: '直接由腰丛前支发出，不经股神经；一项 24 侧的解剖研究见 L1–L4 都可发出，L2、L3 恒定，L1 最不恒定。所以股神经损伤时屈髋仍保留腰大肌的力量。' },
   { id: 'femoral', stage: 'branch', col: 1, x: 300, y: 266, w: 140, h: 40, label: '股神经', sub: 'Femoral Nerve', en: 'Femoral Nerve (L2–L4)',
     motor: '髂肌（盆内发支）、缝匠肌、股四头肌', sensory: '大腿前内侧（前皮支）；隐神经到小腿内侧和足内侧缘',
     clinical: '伸膝无力、膝反射减弱。骨盆内受损（腹膜后或髂腰肌血肿、盆腔手术）时髂肌也受累，屈髋也会无力。' },
@@ -58,7 +58,7 @@ export const NODES = [
     clinical: '髋内收无力、大腿内侧麻木。常见于骨盆骨折、盆腔或髋部手术、产程过长，少数为闭孔疝。' },
   { id: 'ls_trunk', stage: 'trunk', col: 1, x: 300, y: 366, w: 124, h: 36, label: '腰骶干', sub: 'Lumbosacral Trunk', en: 'Lumbosacral Trunk (L4–L5)',
     motor: '经骶丛参与支配臀肌、腘绳肌和小腿全部肌肉', sensory: '经骶丛分布到小腿外侧与足背',
-    clinical: '由 L4 的一部分和 L5 全部汇成，越过骶骨翼进入骨盆。骶骨骨折可伤及它；分娩时胎头在骨盆入口压迫它，可引起产后足下垂。' },
+    clinical: '由 L4 的一部分和 L5 全部汇成，越过骶骨翼进入骨盆。分娩时胎头在骨盆入口压迫它，可引起产后足下垂，多见于身材矮小、产程停滞的产妇。' },
 
   // 骶丛
   { id: 'sup_gluteal', stage: 'branch', col: 2, x: 540, y: 386, w: 140, h: 40, label: '臀上神经', sub: 'Superior Gluteal', en: 'Superior Gluteal Nerve (L4–S1)',
@@ -80,7 +80,7 @@ export const NODES = [
   // 大腿、小腿的分支
   { id: 'saphenous', stage: 'subbranch', col: 3, x: 770, y: 266, w: 124, h: 32, label: '隐神经', en: 'Saphenous Nerve',
     motor: '无（纯感觉神经）', sensory: '大腿远段内侧、小腿内侧和足内侧缘',
-    clinical: '股神经最长的皮支。收肌管卡压、膝关节手术、大隐静脉手术可单独伤到它，只有感觉减退。' },
+    clinical: '纯感觉神经。收肌管卡压、膝关节手术、大隐静脉手术可单独伤到它，只有感觉减退。' },
   { id: 'tibial', stage: 'branch', col: 3, x: 770, y: 444, w: 140, h: 40, label: '胫神经', sub: 'Tibial Nerve', en: 'Tibial Nerve (L4–S3)',
     motor: '腘绳肌（经坐骨神经胫神经部）、小腿后群（小腿三头肌、胫骨后肌、长屈肌）、足底肌', sensory: '足底；跟内侧支到足跟',
     clinical: '在踝管内受压即踝管综合征：足底烧灼感、麻木，足跟感觉可保留。在腘窝单独受损少见。' },

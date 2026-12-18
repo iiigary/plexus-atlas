@@ -613,11 +613,19 @@ body:not(.info-collapsed) .limb-status { display: none; }
 .info h2 { font-size: var(--fs-h2); font-weight: 700; line-height: var(--lh-tight); letter-spacing: 0.01em; }
 .tag-row + h2 { margin-top: 6px; }
 .info .en-name { font-size: var(--fs-label); color: var(--muted); margin: 2px 0 2px; }
-.info-gist { font-size: var(--fs-body); line-height: var(--lh-base); margin-top: 4px; }
+.info-gist { font-size: var(--fs-body); font-weight: 600; line-height: var(--lh-base); margin-top: 4px; }
 .info-gist:empty { display: none; }
-.info-tabs { flex: none; display: flex; align-items: center; gap: 2px; margin-top: 8px; border-bottom: 1px solid var(--border); }
+/* 关键数字：数字用强调色加粗，说明跟在后面 */
+.info-key { display: flex; align-items: baseline; column-gap: 6px; flex-wrap: wrap; margin-top: 2px; font-size: var(--fs-label); line-height: var(--lh-base); }
+.info-key:empty { display: none; }
+.info-key b { font-size: 20px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.info-key span { color: var(--muted); }
+.info-site { color: var(--muted); }
+.info-site:empty { display: none; }
+.info-evidence ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-label); line-height: var(--lh-base); }
+.info-tabs { flex: none; display: flex; align-items: center; gap: 0; margin-top: 8px; border-bottom: 1px solid var(--border); }
 .info-tab {
-  border: 0; background: none; cursor: pointer; white-space: nowrap; padding: 7px 6px;
+  border: 0; background: none; cursor: pointer; white-space: nowrap; padding: 7px 4px;
   font: inherit; font-size: var(--fs-label); color: var(--muted); box-shadow: inset 0 -2px 0 transparent;
 }
 .info-tab:hover { color: var(--text); }
@@ -732,6 +740,7 @@ body:not(.info-collapsed) .limb-status { display: none; }
     --svg-view: 13.5px;
   }
   body.present .legend { display: none; }
+  body.present .info-ev { display: none; }
   body.present .btn { padding: 8px 13px; }
   body.present .seg-btn { padding: 7px 12px; }
   body.present .mini-chip { padding: 3px 10px; }

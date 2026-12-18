@@ -66,8 +66,8 @@ export const CLINICAL = {
     causes: ['腋窝前壁穿通伤', '剧烈举重致喙肱肌卡压', '肩关节手术'],
   },
   axillary: {
-    tests: ['三角肌伸展滞后征（把上肢被动后伸到接近最大位，松手后能否保持）', '肩外展抗阻力量（与健侧比，不只看能否抬起）', '“徽章区”针刺觉（正常也不能排除）'],
-    signs: ['方肩畸形（三角肌萎缩）', '肩袖完好时外展范围可接近正常，但无力、易疲劳', '肩外侧徽章区感觉减退（常不明显）'],
+    tests: ['三角肌伸展滞后征（把上肢被动后伸到接近最大位，松手后能否保持）', '肩外展抗阻力量（与健侧比，不只看能否抬起）', '“徽章区”针刺觉', '内旋位外展试验'],
+    signs: ['方肩畸形（三角肌萎缩）', '肩袖完好时外展范围可接近正常，但无力、易疲劳', '肩外侧徽章区感觉减退'],
     mnemonic: '方肩 + 徽章区 = 腋神经',
     causes: ['肩关节前脱位', '肱骨外科颈骨折', '四边孔综合征'],
   },
@@ -79,7 +79,7 @@ export const CLINICAL = {
   },
   median: {
     tests: ['Phalen 试验（屈腕 60 秒）', 'Tinel 征（叩击腕管）', '拇对掌、拇短展肌', '握拳看示、中指能否屈曲（高位损伤）'],
-    signs: ['猿手（大鱼际萎缩）', '祝福手（高位损伤握拳时）', '桡侧 3.5 指麻木，夜间明显'],
+    signs: ['猿手（大鱼际萎缩）', '高位损伤握拳时拇、示指屈不下去（祝福手）', '桡侧 3.5 指麻木，夜间明显'],
     mnemonic: 'LOAF：Lumbricals 1–2、Opponens pollicis、Abductor pollicis brevis、Flexor pollicis brevis',
     causes: ['腕管综合征（最常见的卡压性神经病）', '肱骨髁上骨折', '旋前圆肌综合征（前臂近端痛、手掌桡侧也麻，肌力多正常，旋前圆肌常保留）'],
   },
@@ -134,7 +134,7 @@ export const SEARCH_ALIASES = [
   { terms: ['垂指', '旋后肌综合征', 'frohse', 'pin', '骨间后'], label: '桡神经损伤 · 骨间后神经（只垂指、不垂腕）', action: { lesion: 'radial', level: 'pin' } },
   { terms: ['猿手', 'ape hand', '腕管', 'carpal tunnel', 'phalen', 'tinel', '夜间麻木'], label: '正中神经损伤 · 腕管（猿手）', action: { lesion: 'median', level: 'carpal' } },
   { terms: ['祝福手', 'benediction', '髁上骨折'], label: '正中神经损伤 · 肘部以上（祝福手）', action: { lesion: 'median', level: 'high' } },
-  { terms: ['旋前圆肌综合征', 'pronator syndrome'], label: '正中神经 · 旋前圆肌综合征（以感觉症状为主，通常没有祝福手）', action: { node: 'median' } },
+  { terms: ['旋前圆肌综合征', 'pronator syndrome'], label: '正中神经 · 旋前圆肌综合征（以感觉症状为主，运动体征轻微）', action: { node: 'median' } },
   { terms: ['ok征', 'ok 征', 'kiloh', 'nevin', 'ain', '骨间前'], label: '正中神经损伤 · 骨间前神经（OK 征异常）', action: { lesion: 'median', level: 'ain' } },
   { terms: ['爪形手', 'claw', 'froment', '夹纸', 'guyon', 'wartenberg 征'], label: '尺神经损伤 · 腕部 Guyon 管（爪形手）', action: { lesion: 'ulnar', level: 'wrist' } },
   { terms: ['肘管', 'cubital', '尺神经悖论', '内上髁'], label: '尺神经损伤 · 肘管', action: { lesion: 'ulnar', level: 'elbow' } },

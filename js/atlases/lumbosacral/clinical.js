@@ -37,7 +37,7 @@ export const CLINICAL = {
   },
   ls_trunk: {
     signs: ['足下垂'],
-    causes: ['骶骨骨折', '分娩时胎头压迫'],
+    causes: ['分娩时胎头压迫'],
   },
   sciatic: {
     tests: ['屈膝（腘绳肌）', '踝背伸、跖屈', '跟腱反射', '肌电图查股二头肌短头（与腓骨颈处损伤鉴别）'],
@@ -92,5 +92,5 @@ export const SEARCH_ALIASES = [
   { terms: ['伸膝无力', '腹膜后血肿', '髂腰肌血肿'], label: '股神经损伤 · 骨盆内', action: { lesion: 'femoral', level: 'pelvis' } },
   { terms: ['闭孔疝', '髋内收无力'], label: '闭孔神经损伤 · 闭孔管', action: { lesion: 'obturator', level: 'main' } },
   { terms: ['髋关节置换', '臀部注射'], label: '坐骨神经损伤 · 臀部', action: { lesion: 'sciatic', level: 'gluteal' } },
-  { terms: ['产后足下垂', '骶骨骨折'], label: '腰骶干', action: { node: 'ls_trunk' } },
+  { terms: ['产后足下垂'], label: '腰骶干', action: { node: 'ls_trunk' } },
 ];

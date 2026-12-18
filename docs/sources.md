@@ -10,23 +10,50 @@
 
 | 结论 | 出处 | 所在文件 |
 | --- | --- | --- |
-| 桡神经浅支从肱桡肌腱深面穿出，约在桡骨茎突近侧 8 cm | Ali 2014；Leroux 1998 | lesion-sites.js、lesions.js |
-| 正中神经掌皮支起于腕横纹近侧约 5 cm（4.95 ± 0.88 cm） | Xu 2013 | lesion-sites.js、lesions.js |
+| 桡神经浅支从肱桡肌腱深面穿出，距桡骨茎突 8.45 ± 1.22 cm（16 例）/ 7.8 cm（10 例）；nodes.js 原写「腕上约 7 cm」，2026-12-19 统一为约 8 cm | Ali 2014，PMID 25983505；Leroux 1998，PMID 9846423 | lesion-sites.js、lesions.js、nodes.js、summary.js |
+| 正中神经掌皮支起点：4.95 ± 0.88 cm（Xu 2013），其他研究均值 3.2–4.6 cm，最高可达 11 cm；关键数字写「约 3–5 cm，变异大」 | Xu 2013，PMID 23828713；Bezerra 1986，PMID 3099409；Cheung 2004，PMID 15077887；Naff 1993，PMID 8345258；Smith 2019，PMID 31660025 | lesion-sites.js、lesions.js、summary.js |
 | 尺神经掌皮支多起于腕横纹近侧约 10 cm（10.1 ± 1.5 cm），变异大 | Xu 2013 | lesion-sites.js、lesions.js |
-| 尺神经手背支起于尺骨茎突近侧约 5–9 cm（均值 6.8 cm） | Uerpairojkit 2019 | lesion-sites.js、lesions.js |
-| 肌皮神经主干在喙突下约 5.6 cm 穿入喙肱肌 | Flatow 1989 | lesion-sites.js |
-| 肱二头肌支起于喙突下约 12 cm（119 mm），或喙突—外上髁连线的 37% | Yang 1995；Cambon-Binder 2015 | lesion-sites.js、lesions.js |
+| 尺神经手背支起于尺骨茎突近侧：中位数 6.8 cm（44 例；原记「均值」有误）；其他研究均值 4.9、5.7、8.7 cm，单例 4–11 cm；「5–9 cm」是各研究均值的范围 | Uerpairojkit 2019，PMID 30518284；Jung 2016，PMID 27454505；Le Corroller 2013，PMID 23571696；Poublon 2016，PMID 26997325 | lesion-sites.js、lesions.js、summary.js |
+| 肌皮神经入喙肱肌：喙突下 31–82 mm，均值 56 mm；29% 在 5 cm 以内 | Flatow 1989，PMID 2743658 | lesion-sites.js、summary.js |
+| 肱二头肌支起于喙突下约 12 cm（119 mm，24 例），或喙突—外上髁连线的 37% | Yang 1995，PMID 7594300；Cambon-Binder 2015 | lesion-sites.js、lesions.js、summary.js |
+
+### 2026-12-19 信息框结论核对（臂丛）
+
+| 结论 | 出处 | 所在文件 |
+| --- | --- | --- |
+| 上干 C5–C6、中干 C7、下干 C8–T1；三束按与腋动脉第 2 段的位置命名 | Gray 1918（20 版，IX.6b）；Leinberry 2004，PMID 15005376 | model.js、nodes.js、summary.js |
+| 下干在第 1 肋上或其外侧汇成（25 例中 66%），C8、T1 在第 1 肋后缘处受压 | Tiongco 2023，PMID 37042225 | nodes.js、summary.js |
+| 眼交感节前纤维起于 C8–T2，T1 发白交通支；Horner 征加手痛提示下位根撕脱（93.7%），所以写「常伴」；成人 Horner 征通常视为 C8–T1 撕脱的标志，产伤中可来自 C7 撕脱 | Bertelli 2006，PMID 17405253；Huang 2008，PMID 18236458；Carsote 2023，PMID 36675400 | nodes.js、lesions.js、summary.js |
+| 下干丛病也可伴 Horner 征，Pancoast 瘤可因 T1 或颈交感节受累出现 Horner 征；原文「单纯下干损伤不出现」改为「通常不出现」 | Rubin 2020，PMID 32954064 | lesions.js、nodes.js、summary.js |
+| 单纯下臂丛产伤约 0.6%（235 例） | al-Qattan 1995，PMID 7759926 | lesions.js |
+| 菱形肌、前锯肌瘫痪提示根性撕脱；节前损伤：麻木区感觉神经动作电位保留、颈椎旁肌失神经 | Sakellariou 2014，PMID 24967130；Rubin 2020 | lesions.js、summary.js |
+| 肩胛背神经 85.2% 发自 C5（可有 C4），多在椎间孔内发出；胸长神经典型起自 C5–C7 根（78.1%），C7 支可缺；肩胛上神经发自上干（89.8%）；锁骨下肌神经发自上干（98.3%） | Benes 2021，PMID 34186202；Jack 2020，PMID 32858224；Arad 2014，PMID 24374684 | nodes.js、lesions.js、summary.js |
+| 胸外侧神经 88% 在外侧束形成前从上（中）干前股发出，单纯起自外侧束约 11%；通路图仍按教材画在外侧束上，文字写明 | Arad 2014；Loukas 2006，PMID 16583423 | nodes.js、summary.js |
+| 胸内侧神经发自内侧束（75% 发自下干前股），穿胸小肌到胸大肌 | Loukas 2006；Gray 1918 | summary.js |
+| 下肩胛下神经、胸背神经、臂内侧皮神经等锁骨下分支按教材起源的比例 76%–91%；肌皮、桡、尺、正中、腋神经分别为 98.8%、99.0%、97.7%、89.7%、79.8% | Benes 2022，PMID 35787441 | summary.js |
+| 大圆肌 86.6% 由下肩胛下神经支配，13.3% 由胸背神经 | Dancker 2015，PMID 25240812 | summary.js |
+| 骨间后、骨间前神经无皮支，但都发出腕关节的关节支；所以结论写「无皮支」不写「纯运动」 | Hohenberger 2017，PMID 27852665；Rodner 2013，PMID 23637145 | summary.js |
+| 骨间前神经综合征：拇长屈肌、示中指指深屈肌、旋前方肌，OK 征异常；旋前圆肌综合征运动体征轻微 | Rodner 2013；Löppönen 2022，PMID 35887752 | lesions.js、clinical.js、summary.js |
+| 高位正中神经麻痹不一定呈「祝福手」（4 例均无），示指不能屈，中指多仍能屈 | Duraku 2022，PMID 36320624 | lesions.js、clinical.js、summary.js |
+| 骨间后神经麻痹：垂指、伸腕偏桡侧、无皮肤感觉障碍；桡神经沟受压伸肘保留，沟以上受压累及肱三头肌 | Węgiel 2023，PMID 36781706；Ball 1989，PMID 2923544 | lesions.js、summary.js |
+| 腋神经麻痹 14/14 例仍能外展过水平；伸展滞后征检出 10/14，内旋位外展试验 14/14；原文「伸展滞后征更可靠」和「徽章区感觉正常不能排除」删去 | Bertelli 2011，PMID 22051233；Hertel 1998，PMID 9593085 | lesions.js、clinical.js、summary.js |
+| 肘部尺神经病尺侧腕屈肌保留与神经束排列和受压程度有关 | Campbell 1989，PMID 2622470 | lesions.js、summary.js |
+| 胸长神经麻痹致内侧翼状肩胛；推墙试验敏感但不特异（50 例） | Lohre 2022，PMID 36081701 | lesions.js、summary.js |
+| 胸长神经穿中斜角肌只是变异（64 例中 6 例），多在其深面汇合 | Bertelli 2005，PMID 15866961；Emamhadi 2016，PMID 27517072 | lesions.js |
+| 肌皮—正中神经交通支约五分之一（19.8%，106 例；其他研究 13.6%）；原文「约三分之一」更正 | Ballesteros 2015，PMID 26535190 | lesions.js |
+| 删去（查不到出处）：尺神经「常另有 C7 纤维经外侧束交通支加入」 | — | nodes.js |
+| 保留但只有教材出处：尺神经悖论（近端损伤时环、小指指深屈肌也瘫，爪形较轻），由指深屈肌的尺神经支配推出 | Gray 1918 | lesions.js、clinical.js、nodes.js |
 
 ## 出处未留存
 
 2026-11-27 的那次整体纠偏更正了约 40 行内容，但当时查到的文献没有写进仓库，会话记录也已不在。涉及的主题如下，下次改到这些内容时需要重新检索并补记：
 
-- 冈上肌与肩外展起始、腋神经损伤的三角肌伸展滞后征、徽章区感觉的可靠性
-- Pancoast 瘤与 Horner 征（交感干受侵）、上干损伤与 C5–C6 撕脱的鉴别
-- 菱形肌、前锯肌受累与根性撕脱，节前损伤的确认依据
-- 旋前圆肌综合征与祝福手、骨间前神经病的病因（髁上骨折、神经痛性肌萎缩）
-- 肘管卡压时尺侧腕屈肌保留、冈盂切迹压迫、单纯下臂丛产伤的比例、Guyon 管分区
-- 胸长神经 C7 支与中斜角肌的关系、桡神经与三角间隙
+2026-12-19 已补记（见上表）：伸展滞后征、徽章区、Pancoast 瘤与 Horner 征、菱形肌和前锯肌与根性撕脱、旋前圆肌综合征与祝福手、尺侧腕屈肌保留、单纯下臂丛产伤比例、胸长神经与中斜角肌。仍未补记：
+
+- 冈上肌与肩外展起始
+- 骨间前神经病的病因（髁上骨折、神经痛性肌萎缩；IJspeert 2021，PMID 34054111 可用）
+- 冈盂切迹压迫、Guyon 管分区（Saran 2025，PMID 40075839 可用）
+- 桡神经与三角间隙
 
 ## 腰骶丛
 
@@ -43,7 +70,7 @@
 | 臀下神经的前后股归属没有查到一致说法，连线不着色 | 未查到 | nodes.js |
 | 腘绳肌支在大转子上 5 cm 到下 10 cm 之间发出，没有一支在臀大肌下缘以下 | PMID 31588035 | model.js（m_hamstrings @2）、lesions.js |
 | 坐骨神经多在腘窝上角分叉，约 15% 在梨状肌处已分开 | PMID 40301790；Kozioł 2024，PMID 38757498 | nodes.js、lesions.js |
-| 闭孔神经约一半没有皮支（30 例中 57% 无皮支） | Bouaziz 2002，PMID 11812716 | lesions.js |
+| 闭孔神经：30 例闭孔神经阻滞中 57% 无皮肤感觉缺失（阻滞研究，不是解剖；2026-12-19 更正标签）；超声解剖综述称过半数没有皮支 | Bouaziz 2002，PMID 11812716；Drakonaki 2022，PMID 35449704 | lesions.js、summary.js |
 | 腓肠外侧皮神经在腓骨头以上发出，腓骨颈损伤可不累及小腿外侧上部 | Marciniak 2013（PM&R Clin N Am） | model.js（s_lat_calf）、lesions.js |
 | 臀上神经支配阔筋膜张肌 | Grob 2015，PMID 26333738 | nodes.js、lesions.js、tools/build-limb-meshes.mjs |
 
@@ -94,14 +121,24 @@
 
 | 结论 | 出处 | 所在文件 |
 | --- | --- | --- |
-| 股外侧皮神经病（感觉异常性股痛）：卡压 40%、围手术期牵拉 35%（n = 159） | Santilli 2024，PMID 37941415；Kumar 2023 | lesions.js、clinical.js |
-| 感觉异常性股痛发病率约 32/10 万·年 | Scholz 2023，PMID 37534445 | clinical.js |
-| 坐骨神经损伤以腓总部分为主：39.4% 腓侧为主、5.5% 胫侧为主 | Cherian 2019，PMID 30414322；Yuen 1994 | lesions.js |
+| 单纯股神经病 159 例：压迫 40%、围手术期牵拉 35%（2026-12-19 更正：原行误记为股外侧皮神经病） | Santilli 2024，PMID 37941415 | lesions.js（femoral.pelvis） |
+| 感觉异常性股痛年发病率 32.6/10 万人·年（美国 Olmsted 县 1990–1999）；Scholz 2023 为转引 | Parisi 2011，PMID 21975198；Scholz 2023，PMID 37534445 | lesions.js、summary.js |
+| 坐骨神经病以腓总部受累更重：39.4%（n = 109）、64%（n = 100）；胫侧为主 5.5%、8%（2026-12-19 更正：原文「39%–51%」的 51% 查不到出处） | Cherian 2019，PMID 30414322；Yuen 1995，PMID 7715627 | lesions.js、summary.js |
 | 腓骨颈处腓总神经病：内翻（胫骨后肌）、髋外展（臀中肌）、跖屈、屈趾正常；短头肌电图可鉴别更近端的损伤 | Marciniak 2013；Katirji 1988、1994 | lesions.js、quiz.js |
 | 股神经病：伸膝无力、膝反射减弱或消失、髋内收正常（可与 L3/L4 根性损伤鉴别） | PMID 26256661；PMID 32231823；AAPM&R KnowledgeNow | lesions.js、quiz.js |
 | 臀上神经损伤：Trendelenburg 征；肌注可损伤 | PMID 39626199；PMID 33363778 | lesions.js、clinical.js |
 | 踝管：多在踝管内分叉（Havel 1988 为 93%）；跟内侧支可在踝管近端发出（Dellon 1984 为 8/20） | Havel 1988；Dellon & Mackinnon 1984；Dellon 2002 | model.js（s_calcaneal @4.8）、lesions.js |
-| 直腿抬高试验敏感度 0.92、特异度 0.28；交叉直腿抬高特异度 0.90 | van der Windt 2010（Cochrane） | clinical.js |
+| 直腿抬高试验敏感度 0.92、特异度 0.28；交叉直腿抬高特异度 0.90；均为椎间盘突出手术人群的合并值 | van der Windt 2010（Cochrane），PMID 20166095 | clinical.js、summary.js |
+| 腰大肌肌支直接发自腰丛前支，不经股神经；24 侧解剖见 L1–L4 均可发出，L2、L3 恒定，L1 最不恒定（model.js 仍按教材写 L1–L3） | Mahan 2017，PMID 28321940 | nodes.js、summary.js |
+| 髂腹下神经主要来自 L1（62.5%–96.5%），可有 T12 参与，变异大（2026-12-19：原文「T12 常有」改为「可有」） | Manolakos 2022，PMID 35698694；Klaassen 2011，PMID 21509811 | nodes.js、summary.js |
+| 髂腹股沟神经多经腹股沟管，与精索或子宫圆韧带伴行（78.7% 在精索前方，关系变异大，0%–35% 缺如） | Manolakos 2024，PMID 39108371 | summary.js |
+| 产时腰骶干受压：7 例产程停滞的产妇（6 例身材矮小）出现足下垂，为胎头在骨盆入口压迫腰骶干 | Katirji 2002，PMID 12210362 | nodes.js、clinical.js、summary.js |
+| 体重下降后腓总神经麻痹：30 例，腓骨头处传导阻滞 | Cruz-Martinez 2000，PMID 10905469 | lesions.js、clinical.js |
+| 腓总神经病是下肢最常见的单神经病，多在腓骨颈受压；胫神经支配小腿后群和大部分足内在肌；隐神经、腓肠神经为纯感觉 | Kumar 2023，PMID 37782348 | nodes.js、lesions.js、summary.js |
+| Baker 囊肿（破裂）可压迫胫神经，少见 | Dash 1998，PMID 9572709；Moon 2013，PMID 24020041 | lesions.js |
+| 髋关节置换 55 例肌电图：超过 77% 有亚临床臀神经损伤，后入路和外侧入路都有（2026-12-19：删去「尤其是直接外侧入路」） | Abitbol 1990，PMID 2290087 | lesions.js、summary.js |
+| 臀下神经在距大转子约 5 cm 处进入臀大肌深面，后入路劈开臀大肌时易伤及 | Ling 2006，PMID 17159167；Apaydin 2009，PMID 19190851 | lesions.js、nodes.js、summary.js |
+| 删去（2026-12-19，查不到出处）：腰骶干「骶骨骨折可伤及」；坐骨神经腓总部「在坐骨切迹和腓骨颈相对固定、束间结缔组织少」；隐神经「股神经最长的皮支」 | — | lesions.js、nodes.js、clinical.js |
 | 删去（查不到出处）：臀下神经「起立困难、很少单独受损」、跨阈步态、长期卧床作病因、L2「单独受损时屈髋内收无力较明显」 | — | — |
 
 ### 3D 损伤标记位置

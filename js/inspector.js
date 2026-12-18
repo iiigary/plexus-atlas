@@ -1,7 +1,7 @@
-// 信息框（检查器，右列肢体图下方）：当前结构或损伤的文字说明、查体卡片，按页签一次显示一节；
-// 投影模式的字幕；以及肢体图摘要用的一句话损伤摘要。
+// 信息框（检查器，右列肢体图下方）：标题、一句结论（summary.js）、关键数字、证据，
+// 下面是当前结构或损伤的文字说明、查体卡片，按页签一次显示一节；投影模式的字幕；肢体图摘要用的一句话损伤摘要。
 // 文字全部取自模型和当前图谱数据包（js/atlases/）里的现有内容，不另写一份事实。
-import { PlexusModel, nodeMap, SPATIAL, STAGE_NAMES, LESIONS, CLINICAL, META } from './atlas.js';
+import { PlexusModel, nodeMap, SPATIAL, STAGE_NAMES, LESIONS, CLINICAL, META, LESION_SUMMARY, NODE_SUMMARY, REFS } from './atlas.js';
 import { state } from './state.js';
 import { store } from './store.js';
 import { riseIn } from './motion.js';
@@ -82,6 +82,19 @@ function setText(f) {
   for (const [id, text] of Object.entries(f)) $(id).textContent = text;
 }
 
+// 一句结论、关键数字、证据。没有 summary 的（总览、手动切断）只显示 fallback 一句
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+let refs = [];
+function renderSummary(sum, fallback) {
+  gist = sum?.gist || fallback || '';
+  $('dGist').textContent = gist;
+  $('dKey').innerHTML = sum?.key ? `<b>${esc(sum.key.v)}</b><span>${esc(sum.key.l)}</span>` : '';
+  refs = (sum?.refs || []).filter(r => REFS[r]);
+  $('btnEvidence').classList.toggle('is-hidden', !refs.length);
+  $('dEvidence').innerHTML = refs.length
+    ? `<h3>证据</h3><ul>${refs.map(r => `<li>${esc(REFS[r])}</li>`).join('')}</ul>` : '';
+}
+
 function renderLesion(ctx) {
   const tags = $('dTags');
   const plexusTags = !ctx.isNerve ? META.plexusTags(ctx).map(t => `<span class="tag">${t}</span>`).join('') : '';
@@ -92,7 +105,7 @@ function renderLesion(ctx) {
     tags.innerHTML = plexusTags;
     // 标题同时写出类别和部位，如「桡神经损伤 · 骨间后神经」
     setText({ dTitle: `${L.title} · ${ctx.levelName}`, dSub: L.sub, dSegments: T.segments, dMotor: T.motor, dSensory: T.sensory, dClinical: T.clinical, dSpatial: L.spatial });
-    gist = T.clinical.split('。')[0] + '。';
+    renderSummary(LESION_SUMMARY[state.lesionKey]?.[ctx.level], T.segments);
   } else {
     const cuts = [...ctx.marked];
     const s = lesionSummary(ctx);
@@ -108,7 +121,8 @@ function renderLesion(ctx) {
       dMotor: s.motor, dSensory: s.sensory, dClinical: notes.join(''),
       dSpatial: SPATIAL[cuts[cuts.length - 1]],
     });
-    gist = $('dSegments').textContent;
+    renderSummary(null, $('dSegments').textContent);
+    $('dSegments').textContent = '';
   }
   renderClinicalCard([...ctx.marked][0]);
 }
@@ -117,7 +131,8 @@ function renderOverview() {
   $('dTags').innerHTML = '';
   setText(META.overview);
   $('dCard').classList.add('is-hidden');
-  gist = '';
+  renderSummary(null, META.overview.dSegments);
+  $('dSegments').textContent = '';
 }
 
 function renderNode(id) {
@@ -129,11 +144,11 @@ function renderNode(id) {
     dSegments: minor ? `${minor} 为部分/变异参与，通路图中以虚线表示。` : '',
     dMotor: n.motor, dSensory: n.sensory, dClinical: n.clinical, dSpatial: SPATIAL[n.id],
   });
-  gist = `${STAGE_NAMES[n.stage]} · ${PlexusModel.segLabel(n.id)}`;
+  renderSummary(NODE_SUMMARY[n.id], `${STAGE_NAMES[n.stage]} · ${PlexusModel.segLabel(n.id)}`);
   renderClinicalCard(n.id);
 }
 
-// 字幕（投影模式下信息框收起时）用的一句话：损伤取临床说明的第一句，结构取层级和节段
+// 字幕（投影模式下信息框收起时）用的一句话，与信息框首行相同
 let gist = '';
 
 export function renderInspector(ctx) {
@@ -149,10 +164,11 @@ export function renderInspector(ctx) {
 
 // 页签：一次显示一节。「受累 / 支配」一节就是肢体图的摘要（limb.js 写进 #limbSummary），
 // 所以要在肢体图刷新之后再算哪些页签有内容（app.js 的 updateUI 最后调用）
-const PANES = ['sum', 'pos', 'func', 'clin', 'exam'];
+const PANES = ['sum', 'pos', 'func', 'clin', 'exam', 'ev'];
 let infoTab = 'sum';
 const paneEl = k => document.querySelector(`.info-pane[data-pane="${k}"]`);
-const hasContent = k => k === 'exam' ? !$('dCard').classList.contains('is-hidden')
+const hasContent = k => k === 'ev' ? refs.length > 0
+  : k === 'exam' ? !$('dCard').classList.contains('is-hidden')
   : k === 'sum' ? $('limbSummary').childElementCount > 0
   : [...paneEl(k).querySelectorAll('p')].some(p => p.textContent.trim());
 
@@ -160,7 +176,8 @@ export function syncInfo() {
   const lesion = !!state.lesionKey || state.cuts.size > 0;
   document.querySelector('.info-tab[data-tab="sum"]').textContent = state.quizMode ? '作答' : lesion ? '受累' : '支配';
   const avail = PANES.filter(hasContent);
-  const cur = avail.includes(infoTab) ? infoTab : avail[0];
+  // 「证据」页签只在有出处时出现；换了对象、没有证据时回到第一节
+  const cur = avail.includes(infoTab) ? infoTab : avail.find(k => k !== 'ev');
   document.querySelectorAll('.info-tab[data-tab]').forEach(b => {
     b.classList.toggle('is-hidden', !avail.includes(b.dataset.tab));
     b.classList.toggle('active', b.dataset.tab === cur);
@@ -189,7 +206,7 @@ export function toggleDock() {
 // 信息框换了对象（而不是同一对象的重绘）时淡入
 let shownSig = null;
 function animateIfChanged() {
-  const sig = ['dTitle', 'dSub', 'dSegments', 'dMotor'].map(id => $(id).textContent).join('|');
+  const sig = ['dTitle', 'dSub', 'dGist', 'dMotor'].map(id => $(id).textContent).join('|');
   if (shownSig !== null && sig !== shownSig) riseIn([$('info')]);
   shownSig = sig;
 }

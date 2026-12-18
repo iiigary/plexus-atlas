@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 从 BodyParts3D 4.0 原始 OBJ 抽出一个图谱的肢体肌肉与骨骼，打包成 meshes.{json,bin}
 // （臂丛 → assets/limb/，腰骶丛 → assets/lower-limb/）。零依赖。用法：
-//   node tools/build-limb-meshes.mjs --atlas brachial|lumbosacral --source raw/isa_BP3D_4.0_obj_99 --parts raw/isa_element_parts.txt
+//   node tools/build-limb-meshes.mjs --atlas brachial|lumbosacral|suboccipital --source raw/isa_BP3D_4.0_obj_99 --parts raw/isa_element_parts.txt
 // 数据：BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International
 import fs from 'node:fs';
 import path from 'node:path';
@@ -105,6 +105,26 @@ const CONFIGS = {
       ...['second', 'third', 'fourth', 'little'].flatMap(t => ['proximal', 'middle', 'distal'].map(p => `${p} phalanx of right ${t} toe`)),
     ],
     context: ['sacrum', 'fourth lumbar vertebra', 'fifth lumbar vertebra'],
+  },
+  // 枕下肌群页（suboccipital.html）：左右各四条枕下肌为靶区；颅骨各块作 context，页面上与枕骨合成一个刚体
+  suboccipital: {
+    out: 'assets/suboccipital',
+    target: Object.fromEntries(['r', 'l'].flatMap(s => {
+      const side = s === 'r' ? 'right' : 'left';
+      return [
+        [`rcpmin_${s}`, [`${side} rectus capitis posterior minor`]],
+        [`rcpmaj_${s}`, [`${side} rectus capitis posterior major`]],
+        [`ocs_${s}`, [`${side} obliquus capitis superior`]],
+        [`oci_${s}`, [`${side} obliquus capitis inferior`]],
+      ];
+    })),
+    split: [],
+    bg: ['right semispinalis capitis', 'left semispinalis capitis', 'right splenius capitis', 'left splenius capitis'],
+    bones: ['occipital bone', 'atlas', 'axis', 'third cervical vertebra', 'fourth cervical vertebra',
+      'fifth cervical vertebra', 'sixth cervical vertebra', 'seventh cervical vertebra', 'first thoracic vertebra'],
+    context: ['frontal bone', 'sphenoid bone', 'ethmoid', 'vomer', 'mandible',
+      ...['left', 'right'].flatMap(s => ['parietal bone', 'temporal bone', 'maxilla', 'zygomatic bone', 'nasal bone'].map(b => `${s} ${b}`))],
+    vessel: ['right vertebral artery', 'left vertebral artery'],
   },
 };
 const CFG = CONFIGS[ATLAS];
@@ -243,6 +263,7 @@ for (const name of CFG.bg) { const f = filesFor(name); add(name, null, 'bg', [na
 for (const name of CFG.bones) { const f = filesFor(name); add(name, null, 'bone', [name], merge(f.map(readObj)), f); }
 // 参照骨沿用 kind 'rib'（js/limb3d.js 按它画成半透明、不可点）
 for (const name of CFG.context) { const f = filesFor(name); add(name, null, 'rib', [name], merge(f.map(readObj)), f); }
+for (const name of CFG.vessel || []) { const f = filesFor(name); add(name, null, 'vessel', [name], merge(f.map(readObj)), f); }
 
 // ---------- 量化并写出 ----------
 // 原点放在靶区肌肉的包围盒中心；全部件共用一个量化盒（Uint16，精度约 0.01 mm）

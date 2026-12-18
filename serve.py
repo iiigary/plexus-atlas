@@ -14,7 +14,7 @@ class NoCacheHandler(http.server.SimpleHTTPRequestHandler):
 
 port = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
 handler = functools.partial(NoCacheHandler, directory=str(Path(__file__).resolve().parent))
-print(f'神经丛图谱：http://localhost:{port}/index.html （Ctrl+C 停止）')
+print(f'康复解剖图谱：http://localhost:{port}/index.html （Ctrl+C 停止）')
 
 
 class Server(http.server.ThreadingHTTPServer):

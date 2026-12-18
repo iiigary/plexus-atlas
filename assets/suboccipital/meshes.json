@@ -1,0 +1,701 @@
+{
+ "source": "BodyParts3D 4.0 (isa_BP3D_4.0_obj_99), © The Database Center for Life Science, CC BY 4.0",
+ "units": "cm",
+ "axes": "x: 患者左侧, y: 上, z: 前；原点为靶区肌肉包围盒中心",
+ "qMin": [
+  -7.6072,
+  -17.871,
+  -6.3735
+ ],
+ "qRange": [
+  15.1045,
+  35.092,
+  20.8834
+ ],
+ "parts": [
+  {
+   "key": "right rectus capitis posterior minor",
+   "zone": "rcpmin_r",
+   "kind": "muscle",
+   "files": [
+    "FJ1590"
+   ],
+   "posOffset": 0,
+   "vCount": 439,
+   "idxOffset": 2636,
+   "iCount": 2658,
+   "wide": false,
+   "c": [
+    -1.06,
+    1.59,
+    -1.68
+   ]
+  },
+  {
+   "key": "right rectus capitis posterior major",
+   "zone": "rcpmaj_r",
+   "kind": "muscle",
+   "files": [
+    "FJ1589"
+   ],
+   "posOffset": 7952,
+   "vCount": 788,
+   "idxOffset": 12680,
+   "iCount": 4716,
+   "wide": false,
+   "c": [
+    -2.07,
+    0.65,
+    -0.89
+   ]
+  },
+  {
+   "key": "right obliquus capitis superior",
+   "zone": "ocs_r",
+   "kind": "muscle",
+   "files": [
+    "FJ1585"
+   ],
+   "posOffset": 22112,
+   "vCount": 676,
+   "idxOffset": 26168,
+   "iCount": 4224,
+   "wide": false,
+   "c": [
+    -3.81,
+    1.96,
+    -0.25
+   ]
+  },
+  {
+   "key": "right obliquus capitis inferior",
+   "zone": "oci_r",
+   "kind": "muscle",
+   "files": [
+    "FJ1584"
+   ],
+   "posOffset": 34616,
+   "vCount": 518,
+   "idxOffset": 37724,
+   "iCount": 3096,
+   "wide": false,
+   "c": [
+    -2.04,
+    -1.1,
+    0.75
+   ]
+  },
+  {
+   "key": "left rectus capitis posterior minor",
+   "zone": "rcpmin_l",
+   "kind": "muscle",
+   "files": [
+    "FJ1568"
+   ],
+   "posOffset": 43916,
+   "vCount": 432,
+   "idxOffset": 46508,
+   "iCount": 2580,
+   "wide": false,
+   "c": [
+    1.13,
+    1.62,
+    -1.7
+   ]
+  },
+  {
+   "key": "left rectus capitis posterior major",
+   "zone": "rcpmaj_l",
+   "kind": "muscle",
+   "files": [
+    "FJ1567"
+   ],
+   "posOffset": 51668,
+   "vCount": 789,
+   "idxOffset": 56404,
+   "iCount": 4698,
+   "wide": false,
+   "c": [
+    1.96,
+    0.41,
+    -0.94
+   ]
+  },
+  {
+   "key": "left obliquus capitis superior",
+   "zone": "ocs_l",
+   "kind": "muscle",
+   "files": [
+    "FJ1564"
+   ],
+   "posOffset": 65800,
+   "vCount": 678,
+   "idxOffset": 69868,
+   "iCount": 4248,
+   "wide": false,
+   "c": [
+    3.84,
+    1.92,
+    -0.19
+   ]
+  },
+  {
+   "key": "left obliquus capitis inferior",
+   "zone": "oci_l",
+   "kind": "muscle",
+   "files": [
+    "FJ1563"
+   ],
+   "posOffset": 78364,
+   "vCount": 524,
+   "idxOffset": 81508,
+   "iCount": 3132,
+   "wide": false,
+   "c": [
+    2.18,
+    -1.1,
+    0.77
+   ]
+  },
+  {
+   "key": "right semispinalis capitis",
+   "zone": null,
+   "kind": "bg",
+   "files": [
+    "FJ1538"
+   ],
+   "posOffset": 87772,
+   "vCount": 900,
+   "idxOffset": 93172,
+   "iCount": 5718,
+   "wide": false,
+   "c": [
+    -2.46,
+    -0.65,
+    -0.61
+   ]
+  },
+  {
+   "key": "left semispinalis capitis",
+   "zone": null,
+   "kind": "bg",
+   "files": [
+    "FJ1538M"
+   ],
+   "posOffset": 104608,
+   "vCount": 900,
+   "idxOffset": 110008,
+   "iCount": 5718,
+   "wide": false,
+   "c": [
+    2.48,
+    -0.64,
+    -0.61
+   ]
+  },
+  {
+   "key": "right splenius capitis",
+   "zone": null,
+   "kind": "bg",
+   "files": [
+    "FJ1545"
+   ],
+   "posOffset": 121444,
+   "vCount": 3914,
+   "idxOffset": 144928,
+   "iCount": 23424,
+   "wide": false,
+   "c": [
+    -1.82,
+    -6.85,
+    -1.11
+   ]
+  },
+  {
+   "key": "left splenius capitis",
+   "zone": null,
+   "kind": "bg",
+   "files": [
+    "FJ1545M"
+   ],
+   "posOffset": 191776,
+   "vCount": 3914,
+   "idxOffset": 215260,
+   "iCount": 23424,
+   "wide": false,
+   "c": [
+    1.84,
+    -6.85,
+    -1.11
+   ]
+  },
+  {
+   "key": "occipital bone",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "FJ3309"
+   ],
+   "posOffset": 262108,
+   "vCount": 6225,
+   "idxOffset": 299460,
+   "iCount": 37350,
+   "wide": false,
+   "c": [
+    0.06,
+    6.16,
+    -2.15
+   ]
+  },
+  {
+   "key": "atlas",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "FJ3176"
+   ],
+   "posOffset": 374160,
+   "vCount": 1043,
+   "idxOffset": 380420,
+   "iCount": 6282,
+   "wide": false,
+   "c": [
+    -0.15,
+    0.73,
+    2.27
+   ]
+  },
+  {
+   "key": "axis",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "FJ3177"
+   ],
+   "posOffset": 392984,
+   "vCount": 1140,
+   "idxOffset": 399824,
+   "iCount": 6864,
+   "wide": false,
+   "c": [
+    -0.08,
+    -1.16,
+    2.24
+   ]
+  },
+  {
+   "key": "third cervical vertebra",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "FJ3161"
+   ],
+   "posOffset": 413552,
+   "vCount": 1011,
+   "idxOffset": 419620,
+   "iCount": 6090,
+   "wide": false,
+   "c": [
+    0,
+    -2.97,
+    2.16
+   ]
+  },
+  {
+   "key": "fourth cervical vertebra",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "FJ3164"
+   ],
+   "posOffset": 431800,
+   "vCount": 1201,
+   "idxOffset": 439008,
+   "iCount": 7230,
+   "wide": false,
+   "c": [
+    0.04,
+    -4.28,
+    2.57
+   ]
+  },
+  {
+   "key": "fifth cervical vertebra",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "FJ3167"
+   ],
+   "posOffset": 453468,
+   "vCount": 1094,
+   "idxOffset": 460032,
+   "iCount": 6588,
+   "wide": false,
+   "c": [
+    0.01,
+    -5.85,
+    2.49
+   ]
+  },
+  {
+   "key": "sixth cervical vertebra",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "FJ3170"
+   ],
+   "posOffset": 473208,
+   "vCount": 1183,
+   "idxOffset": 480308,
+   "iCount": 7122,
+   "wide": false,
+   "c": [
+    -0.06,
+    -7.21,
+    2.55
+   ]
+  },
+  {
+   "key": "seventh cervical vertebra",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "FJ3172"
+   ],
+   "posOffset": 494552,
+   "vCount": 906,
+   "idxOffset": 499988,
+   "iCount": 5460,
+   "wide": false,
+   "c": [
+    0.01,
+    -8.53,
+    1.96
+   ]
+  },
+  {
+   "key": "first thoracic vertebra",
+   "zone": null,
+   "kind": "bone",
+   "files": [
+    "FJ3158"
+   ],
+   "posOffset": 510908,
+   "vCount": 850,
+   "idxOffset": 516008,
+   "iCount": 5100,
+   "wide": false,
+   "c": [
+    -0.11,
+    -10.21,
+    1.41
+   ]
+  },
+  {
+   "key": "frontal bone",
+   "zone": null,
+   "kind": "rib",
+   "files": [
+    "FJ3200"
+   ],
+   "posOffset": 526208,
+   "vCount": 7257,
+   "idxOffset": 569752,
+   "iCount": 43530,
+   "wide": false,
+   "c": [
+    0.02,
+    10.06,
+    9.13
+   ]
+  },
+  {
+   "key": "sphenoid bone",
+   "zone": null,
+   "kind": "rib",
+   "files": [
+    "FJ3394"
+   ],
+   "posOffset": 656812,
+   "vCount": 4065,
+   "idxOffset": 681204,
+   "iCount": 24462,
+   "wide": false,
+   "c": [
+    -0.04,
+    5.24,
+    7.1
+   ]
+  },
+  {
+   "key": "ethmoid",
+   "zone": null,
+   "kind": "rib",
+   "files": [
+    "FJ3199"
+   ],
+   "posOffset": 730128,
+   "vCount": 11149,
+   "idxOffset": 797024,
+   "iCount": 66624,
+   "wide": false,
+   "c": [
+    -0.07,
+    4.85,
+    9.68
+   ]
+  },
+  {
+   "key": "vomer",
+   "zone": null,
+   "kind": "rib",
+   "files": [
+    "FJ3395"
+   ],
+   "posOffset": 930272,
+   "vCount": 3611,
+   "idxOffset": 951940,
+   "iCount": 21654,
+   "wide": false,
+   "c": [
+    -0.05,
+    3.16,
+    8.82
+   ]
+  },
+  {
+   "key": "mandible",
+   "zone": null,
+   "kind": "rib",
+   "files": [
+    "FJ3289"
+   ],
+   "posOffset": 995248,
+   "vCount": 2790,
+   "idxOffset": 1011988,
+   "iCount": 16728,
+   "wide": false,
+   "c": [
+    -0.05,
+    -0.3,
+    8.75
+   ]
+  },
+  {
+   "key": "left parietal bone",
+   "zone": null,
+   "kind": "rib",
+   "files": [
+    "FJ3274"
+   ],
+   "posOffset": 1045444,
+   "vCount": 6607,
+   "idxOffset": 1085088,
+   "iCount": 39630,
+   "wide": false,
+   "c": [
+    2.4,
+    12.88,
+    0.49
+   ]
+  },
+  {
+   "key": "left temporal bone",
+   "zone": null,
+   "kind": "rib",
+   "files": [
+    "FJ3281"
+   ],
+   "posOffset": 1164348,
+   "vCount": 2470,
+   "idxOffset": 1179168,
+   "iCount": 14808,
+   "wide": false,
+   "c": [
+    4.67,
+    4.58,
+    3.77
+   ]
+  },
+  {
+   "key": "left maxilla",
+   "zone": null,
+   "kind": "rib",
+   "files": [
+    "FJ3269"
+   ],
+   "posOffset": 1208784,
+   "vCount": 2587,
+   "idxOffset": 1224308,
+   "iCount": 15594,
+   "wide": false,
+   "c": [
+    1.76,
+    2.01,
+    10.92
+   ]
+  },
+  {
+   "key": "left zygomatic bone",
+   "zone": null,
+   "kind": "rib",
+   "files": [
+    "FJ3287"
+   ],
+   "posOffset": 1255496,
+   "vCount": 719,
+   "idxOffset": 1259812,
+   "iCount": 4302,
+   "wide": false,
+   "c": [
+    4.6,
+    4.17,
+    9.75
+   ]
+  },
+  {
+   "key": "left nasal bone",
+   "zone": null,
+   "kind": "rib",
+   "files": [
+    "FJ3272"
+   ],
+   "posOffset": 1268416,
+   "vCount": 221,
+   "idxOffset": 1269744,
+   "iCount": 1314,
+   "wide": false,
+   "c": [
+    0.13,
+    5.54,
+    13.23
+   ]
+  },
+  {
+   "key": "right parietal bone",
+   "zone": null,
+   "kind": "rib",
+   "files": [
+    "FJ3380"
+   ],
+   "posOffset": 1272372,
+   "vCount": 6503,
+   "idxOffset": 1311392,
+   "iCount": 39006,
+   "wide": false,
+   "c": [
+    -2.77,
+    12.72,
+    0.59
+   ]
+  },
+  {
+   "key": "right temporal bone",
+   "zone": null,
+   "kind": "rib",
+   "files": [
+    "FJ3386"
+   ],
+   "posOffset": 1389404,
+   "vCount": 2466,
+   "idxOffset": 1404200,
+   "iCount": 14784,
+   "wide": false,
+   "c": [
+    -4.82,
+    4.61,
+    3.74
+   ]
+  },
+  {
+   "key": "right maxilla",
+   "zone": null,
+   "kind": "rib",
+   "files": [
+    "FJ3375"
+   ],
+   "posOffset": 1433768,
+   "vCount": 2656,
+   "idxOffset": 1449704,
+   "iCount": 15972,
+   "wide": false,
+   "c": [
+    -1.93,
+    2.06,
+    10.92
+   ]
+  },
+  {
+   "key": "right zygomatic bone",
+   "zone": null,
+   "kind": "rib",
+   "files": [
+    "FJ3392"
+   ],
+   "posOffset": 1481648,
+   "vCount": 780,
+   "idxOffset": 1486328,
+   "iCount": 4668,
+   "wide": false,
+   "c": [
+    -4.66,
+    3.98,
+    9.84
+   ]
+  },
+  {
+   "key": "right nasal bone",
+   "zone": null,
+   "kind": "rib",
+   "files": [
+    "FJ3378"
+   ],
+   "posOffset": 1495664,
+   "vCount": 210,
+   "idxOffset": 1496924,
+   "iCount": 1248,
+   "wide": false,
+   "c": [
+    -0.41,
+    5.41,
+    13.31
+   ]
+  },
+  {
+   "key": "right vertebral artery",
+   "zone": null,
+   "kind": "vessel",
+   "files": [
+    "FJ1725"
+   ],
+   "posOffset": 1499420,
+   "vCount": 402,
+   "idxOffset": 1501832,
+   "iCount": 2400,
+   "wide": false,
+   "c": [
+    -1.69,
+    0.9,
+    2.83
+   ]
+  },
+  {
+   "key": "left vertebral artery",
+   "zone": null,
+   "kind": "vessel",
+   "files": [
+    "FJ1725M"
+   ],
+   "posOffset": 1506632,
+   "vCount": 402,
+   "idxOffset": 1509044,
+   "iCount": 2400,
+   "wide": false,
+   "c": [
+    1.72,
+    0.9,
+    2.83
+   ]
+  }
+ ]
+}

@@ -23,7 +23,7 @@
       "name": "usb",
       "runtimeExecutable": "python3",
       "runtimeArgs": [
-        "神经丛图谱-U盘版/serve.py",
+        "康复解剖图谱-U盘版/serve.py",
         "8767"
       ],
       "port": 8767

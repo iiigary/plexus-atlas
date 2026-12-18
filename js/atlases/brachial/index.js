@@ -10,8 +10,6 @@ export { QUIZ_BANK, CASES } from './quiz.js';
 
 export const META = {
   id: 'brachial',
-  docTitle: '臂丛 · 神经丛图谱 | Plexus Atlas',
-  badge: 'BP',
   // 本机做题记录的存储键；臂丛沿用最初的键名，已有记录不丢
   storeKey: 'bp-atlas:v1',
   has3d: true,

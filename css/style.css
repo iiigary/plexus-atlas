@@ -131,9 +131,12 @@ header {
   letter-spacing: 0.02em;
 }
 
-.brand h1 { font-size: var(--fs-h1); font-weight: 700; line-height: var(--lh-tight); letter-spacing: 0.02em; }
-/* 图谱切换（臂丛 / 腰骶丛）：普通链接，换网址重新打开页面 */
+.brand h1 { font-size: var(--fs-h1); font-weight: 700; line-height: var(--lh-tight); letter-spacing: 0.02em; white-space: nowrap; }
+.brand-en { font-weight: 600; color: var(--muted); }
+/* 页面切换：普通链接，换网址重新打开页面；按类别分组（js/pages.js 的 GROUPS），组间一条竖线 */
 .atlas-switch .seg-btn { text-decoration: none; }
+.atlas-grp { display: contents; }
+.atlas-sep { width: 1px; align-self: stretch; margin: 6px 5px; background: var(--muted); opacity: .45; }
 
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 
@@ -771,6 +774,7 @@ svg#limbSvg {
 @media screen and (max-width: 640px) {
   header { padding: 8px 12px; }
   .brand h1 { font-size: var(--fs-title); }
+  .brand-en { display: none; } /* 窄屏只留中文名 */
   .stage { height: auto; }
   .svg-wrap { overflow-x: auto; height: 340px; flex: none; }
   .viewport3d { height: 60vh; flex: none; }

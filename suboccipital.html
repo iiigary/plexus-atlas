@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>枕下肌群 · Gary_Rehab 康复解剖图谱</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/extra.css">
+<link rel="stylesheet" href="css/suboccipital.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js" } }
+</script>
+</head>
+<body class="so-page">
+  <!-- 页面四层：顶栏、工具行、画布、控制条。没有右栏，信息框浮在画布右上角 -->
+  <header class="so-head">
+    <div class="brand">
+      <div class="brand-badge" aria-hidden="true">GR</div>
+      <h1><span class="brand-en">Gary_Rehab</span> 康复解剖图谱</h1>
+    </div>
+    <nav class="so-topics" id="topicTabs" role="tablist" aria-label="主题（← → 切换）"></nav>
+    <div class="so-head-r">
+      <button class="so-txt" id="btnReset" title="回到「结构」、中立位">重置</button>
+      <button class="so-txt" id="btnPresent" title="放大字号，适合投影 · P">投影模式</button>
+      <button class="so-txt" id="btnTheme" title="切换明暗主题">深色主题</button>
+      <button class="so-txt" id="btnHelp" aria-expanded="false" aria-controls="help" title="操作说明、来源与许可 · ?">帮助</button>
+      <div class="so-help is-hidden" id="help" role="dialog" aria-label="帮助">
+        <p class="so-help-t">操作</p>
+        <dl class="so-help-keys">
+          <dt>拖动 / 滚轮</dt><dd>旋转 / 缩放</dd>
+          <dt>点编号或模型</dt><dd>看详情</dd>
+          <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>切换主题</dd>
+          <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>上一条 / 下一条</dd>
+          <dt><kbd>1</kbd>–<kbd>9</kbd></dt><dd>跳到对应编号</dd>
+          <dt><kbd>空格</kbd></dt><dd>播放 / 暂停</dd>
+          <dt><kbd>P</kbd></dt><dd>投影模式</dd>
+          <dt><kbd>I</kbd></dt><dd>显示 / 收起信息框</dd>
+          <dt><kbd>?</kbd></dt><dd>打开 / 关闭帮助</dd>
+        </dl>
+        <p class="so-help-t">来源与许可</p>
+        <p>仅供学习。模型来源：<a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html" target="_blank" rel="noopener">BodyParts3D</a> © DBCLS，CC BY 4.0，有修改</p>
+        <p>枕下神经、枕大神经为补画，位置示意；运动只画主运动</p>
+        <p><a href="https://github.com/iiigary/plexus-atlas/blob/main/CREDITS.md" target="_blank" rel="noopener">完整许可 ↗</a></p>
+      </div>
+    </div>
+  </header>
+
+  <div class="so-toolrow">
+    <div class="so-indexwrap">
+      <button class="so-txt so-arrow" id="btnPrev" title="上一条 · ↑" aria-label="上一条">‹</button>
+      <nav class="so-index" id="index" aria-label="条目（↑ ↓ 或数字键）"></nav>
+      <button class="so-txt so-arrow" id="btnNext" title="下一条 · ↓" aria-label="下一条">›</button>
+    </div>
+    <div class="so-tools">
+      <div class="so-grp" id="grpCam">
+        <button class="so-txt so-dd-btn" aria-haspopup="true">视角 ▾</button>
+        <div class="so-dd so-txtgroup" id="camTabs" aria-label="视角"></div>
+      </div>
+      <div class="so-grp" id="grpLayer">
+        <button class="so-txt so-dd-btn" aria-haspopup="true">图层 ▾</button>
+        <div class="so-dd so-txtgroup" aria-label="图层">
+          <button class="so-txt" id="layerSuperficial" aria-pressed="false" title="头半棘肌、头夹肌">浅层肌</button>
+          <button class="so-txt" id="layerSkull" aria-pressed="true">颅骨</button>
+          <!-- 三角页：四个开关跟在浅层肌、颅骨后面，离开时收回 -->
+          <span class="so-txtgroup so-toggles" data-for="triangle">
+            <button class="so-txt so-tg-tri" id="tgTriangle" aria-pressed="true">三角边界</button>
+            <button class="so-txt so-tg-nerve" id="tgSubocc" aria-pressed="true">枕下神经</button>
+            <button class="so-txt so-tg-nerve" id="tgGon" aria-pressed="true">枕大神经</button>
+            <button class="so-txt so-tg-artery" id="tgArtery" aria-pressed="true">椎动脉</button>
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main class="so-main">
+    <section class="so-stage" aria-label="3D 视图">
+      <div class="so-viewport">
+        <canvas id="soCanvas" aria-label="枕下肌群 3D 模型，拖动旋转，滚轮缩放，点编号或肌肉看详情"></canvas>
+        <div class="so-labels" aria-hidden="true"></div>
+        <div class="so-hots" aria-label="编号热点"></div>
+        <div class="so-caption" aria-live="polite"></div>
+        <div class="so-corner so-bl so-gizmo" aria-hidden="true"></div>
+        <div class="so-phase is-hidden" id="phase" aria-live="polite"></div>
+        <div class="so-hint is-hidden" id="hint" aria-hidden="true">拖动旋转 · 滚轮缩放 · 点编号看详情</div>
+        <article class="so-info" id="info" aria-live="polite"></article>
+        <section class="so-lenpanel is-hidden" id="lenPanel" aria-label="肌肉长度变化">
+          <div class="so-len-head">
+            <strong>肌肉长度<span class="so-len-pose num" id="lenPose"></span></strong>
+            <span class="so-len-key"><i class="sw sw-short"></i>缩短 <i class="sw sw-long"></i>拉长 <i class="sw sw-same"></i>不变</span>
+            <button class="so-len-fold" id="lenFold" aria-expanded="true" title="收起 / 展开">–</button>
+          </div>
+          <div class="so-len-rows" id="lenRows"></div>
+        </section>
+      </div>
+
+      <div class="so-subtitle" id="subtitle" aria-live="polite">
+        <div class="so-sub-main"><b class="num" id="subKey"></b><span id="subText"></span></div>
+      </div>
+
+      <div class="so-ctrl" id="ctrl">
+        <div class="so-ctrl-row so-timeline is-hidden" id="timeline">
+          <button class="so-play" id="btnPlay" aria-label="播放 · 空格">▶</button>
+          <div class="so-tl-track">
+            <input type="range" id="tlRange" min="0" max="1000" step="1" value="0" aria-label="演示进度">
+            <div class="so-tl-nodes" id="tlNodes"></div>
+          </div>
+          <span class="so-txtgroup is-hidden" id="frtMode" aria-label="示例">
+            <button class="so-txt" data-pos="0">正常</button>
+            <button class="so-txt" data-pos="1">阳性示例</button>
+          </span>
+          <button class="so-txt" id="btnNeutral" title="回到演示开头的中立位">中立位</button>
+        </div>
+        <div class="so-ctrl-row" data-for="motion">
+          <label class="so-slider" data-for="motion" data-item="nod none">
+            <span class="so-slider-name">点头<small>枕—寰</small></span>
+            <span class="so-slider-end">仰</span>
+            <input type="range" id="sNod" min="-1" max="1" step="0.01" value="0">
+            <span class="so-slider-end">低</span>
+            <output id="oNod" class="num">0°</output>
+          </label>
+          <label class="so-slider" data-for="motion" data-item="rot none">
+            <span class="so-slider-name">转头<small>寰—枢</small></span>
+            <span class="so-slider-end">左</span>
+            <input type="range" id="sRot" min="-1" max="1" step="0.01" value="0">
+            <span class="so-slider-end">右</span>
+            <output id="oRot" class="num">0°</output>
+          </label>
+        </div>
+        <div class="so-ctrl-row" data-for="clinic" data-item="fhp">
+          <label class="so-slider">
+            <span class="so-slider-name">头前伸<small>示意</small></span>
+            <span class="so-slider-end">中立</span>
+            <input type="range" id="sFhp" min="0" max="1" step="0.01" value="0">
+            <span class="so-slider-end">前伸</span>
+            <output id="oFhp" class="num">0%</output>
+          </label>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/suboccipital/app.js"></script>
+</body>
+</html>

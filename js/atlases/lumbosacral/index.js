@@ -10,8 +10,6 @@ export { LESION_SITES } from './lesion-sites.js';
 
 export const META = {
   id: 'lumbosacral',
-  docTitle: '腰骶丛 · 神经丛图谱 | Plexus Atlas',
-  badge: 'LS',
   storeKey: 'bp-atlas:lumbosacral:v1',
   has3d: true,
   view3d: {

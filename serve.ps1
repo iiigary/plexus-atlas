@@ -29,7 +29,7 @@ if (-not $listener) {
 }
 
 $url = "http://localhost:$port/index.html"
-Write-Host "Plexus Atlas is running at $url"
+Write-Host "Gary_Rehab Anatomy Atlas is running at $url"
 Write-Host 'Keep this window open during class. Close it to stop.'
 Start-Process $url
 

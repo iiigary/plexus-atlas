@@ -30,6 +30,16 @@
   同样来自 BodyParts3D 4.0，署名和许可证同上一条。
   改动：只取右下肢的肌肉、骨骼和骶骨、第 4–5 腰椎；焊接重复顶点；按腰骶丛图谱的运动靶区归并部件；
   坐标换算和量化同上一条。生成脚本同上（`--atlas lumbosacral`）。
+- **枕下肌群页（`suboccipital.html`）的骨骼、肌肉、椎动脉网格**（`assets/suboccipital/meshes.bin`、`meshes.json`）
+  - 来源：BodyParts3D 4.0 的头颈部网格，包括颅骨、C1–T1 椎骨、头后小直肌、头后大直肌、头上斜肌、头下斜肌、
+    头半棘肌、头夹肌和左右椎动脉。署名同上。
+  - 许可：CC BY 4.0。
+  - 修改：只取上述部件；焊接重复顶点；坐标换算和量化同右上肢一条，原点移到枕下肌群中心。
+    生成脚本同上（`--atlas suboccipital`）。
+  - 非来源内容：枕下神经、枕大神经是本项目按骨性标志补画的示意曲线，不来自 BodyParts3D；
+    枕下三角边界、卡压点、起止点标记和转角扇形同为本项目添加。
+  - 运动：点头、转头、头前伸、屈曲旋转是简化的主运动示意，未包含伴随运动；角度取自页面「证据」中列出的文献
+    （出处汇总在 `docs/sources.md`）。
 - **部分病例定位题**（`js/atlases/brachial/quiz.js` 的 `CASES`）
   改编自 [rjg/brachialplexus](https://github.com/rjg/brachialplexus) 的 `Brachial Plexus Data.txt`，MIT 许可证。
   改动：译为中文、改写题干，修正了原第 9 例（把屈肘无力归于后束），并补充了多例。

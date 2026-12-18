@@ -6,7 +6,8 @@
 //   图谱（臂丛、腰骶丛）由 atlas.js 按网址载入，各模块只从那里取模型和数据
 //   检查器：inspector.js 底部详情 · 自测：quiz.js · 网址：urlstate.js
 // 规则只有一条：改完 state 调 updateUI()。视图需要整体重建时由 updateUI 自己判断，调用方不用管。
-import { PlexusModel, NODES, nodeMap, META, LIMB, ATLAS_LIST } from './atlas.js';
+import { PlexusModel, NODES, nodeMap, META, LIMB } from './atlas.js';
+import { buildPageSwitch, docTitle } from './pages.js';
 import { state, DEFAULT_3D, clearSelection, currentLevel, currentQuiz, zonePicking, labelsHidden, showCollateralsFor } from './state.js';
 import { store } from './store.js';
 import { getHighlightContext } from './context.js';
@@ -434,8 +435,7 @@ function onKey(e) {
 
 // 随图谱变化的页面部分：标题、徽标、损伤栏按钮、3D 页签
 function buildAtlasChrome() {
-  document.title = META.docTitle;
-  document.querySelector('.brand-badge').textContent = META.badge;
+  document.title = docTitle(META.id);
   const sep = document.querySelector('.lesion-bar .tool-sep');
   META.lesionBar.forEach((b, i) => {
     const btn = document.createElement('button');
@@ -450,19 +450,8 @@ function buildAtlasChrome() {
   // 没有可隐藏的旁支，「旁支」开关就没有作用
   if (!NODES.some(n => n.stage === 'collateral')) $('btnCollaterals').classList.add('is-hidden');
   if (META.legend) { $('legendAnt').textContent = META.legend[0]; $('legendPost').textContent = META.legend[1]; }
-  // 图谱切换：换一个网址重新打开页面，各图谱的 # 状态互不影响
-  const nav = document.createElement('nav');
-  nav.className = 'seg-group seg-solid atlas-switch';
-  nav.setAttribute('aria-label', '切换图谱');
-  ATLAS_LIST.forEach(a => {
-    const link = document.createElement('a');
-    link.className = 'seg-btn' + (a.id === META.id ? ' active' : '');
-    link.href = a.id === ATLAS_LIST[0].id ? location.pathname : `${location.pathname}?atlas=${a.id}`;
-    link.textContent = a.name;
-    if (a.id === META.id) link.setAttribute('aria-current', 'page');
-    nav.appendChild(link);
-  });
-  document.querySelector('.brand').appendChild(nav);
+  // 页面切换：换一个网址重新打开页面，各图谱的 # 状态互不影响
+  buildPageSwitch(document.querySelector('.brand'), META.id);
 }
 
 export function init() {

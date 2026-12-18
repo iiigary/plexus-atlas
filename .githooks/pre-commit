@@ -4,9 +4,9 @@
 npm test --silent || { echo "✗ npm test 未通过，提交已中止"; exit 1; }
 
 # 改了临床内容却没有更新文献台账时提醒（不拦截：改错别字不需要出处）
-if git diff --cached --name-only | grep -qE '^js/atlases/[a-z]+/(clinical|lesions|lesion-sites|nodes|quiz|model)\.js$' \
+if git diff --cached --name-only | grep -qE '^js/(atlases/[a-z]+/(clinical|lesions|lesion-sites|nodes|quiz|model)|[a-z]+/data)\.js$' \
    && ! git diff --cached --name-only | grep -q '^docs/sources\.md$'; then
-  echo "提醒：这次提交改了 js/atlases/ 里的临床内容，但没有更新 docs/sources.md。"
+  echo "提醒：这次提交改了临床内容（js/atlases/ 或 js/<页面>/data.js），但没有更新 docs/sources.md。"
   echo "      如果改的是事实性内容，请先按 clinical-fact-check 核对并记下出处。"
 fi
 exit 0

@@ -2,11 +2,12 @@
 // 起因：总览副标题曾误写成日文「腕神経叢」。确实要用的生僻字加进 ALLOW。
 // 用法：node tests/check-text.mjs
 import { readFileSync, readdirSync } from 'node:fs';
+import { PAGES } from '../js/pages.js';
 
 // 腘：《通用规范汉字表》规范字，解剖术语「腘窝」「腘绳肌」，GB2312 没有收录
 const ALLOW = new Set(['腘']);
 const root = new URL('../', import.meta.url);
-const files = ['index.html', ...readdirSync(new URL('js/', root), { recursive: true }).filter(f => f.endsWith('.js')).map(f => 'js/' + f)];
+const files = ['index.html', ...PAGES.filter(p => p.kind === 'page').map(p => p.id + '.html'), ...readdirSync(new URL('js/', root), { recursive: true }).filter(f => f.endsWith('.js')).map(f => 'js/' + f)];
 
 // GB2312 的全部汉字：一级、二级字库，区码 0xB0–0xF7
 const gbk = new TextDecoder('gbk');

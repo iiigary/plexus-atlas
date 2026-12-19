@@ -297,8 +297,9 @@ body.so-page header.so-head {
   display: flex; flex-direction: column; gap: 8px; overflow-y: auto; scrollbar-width: thin;
 }
 /* 标题行：左编号和条目名（强调色），右拉丁名或主题（灰色斜体）；下方一条细线是这一块唯一的边界 */
-.so-i-head { position: relative; display: flex; align-items: baseline; gap: 10px; padding: 0 22px 5px 0; border-bottom: 1px solid var(--so-rule); }
-.so-i-sub { margin-left: auto; color: var(--muted); font-size: var(--fs-label); font-style: italic; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 2026-12-19：条目名做标题（20 / 600），拉丁名在下一行；结论降成正文。原来名称 15、结论 22 / 800，大小倒置 */
+.so-i-head { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 0 22px 8px 0; border-bottom: 1px solid var(--so-rule); }
+.so-i-sub { color: var(--muted); font-size: var(--fs-label); font-style: italic; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .so-i-fold {
   position: absolute; right: 0; top: -3px; width: 22px; height: 22px; border: 0; background: none; cursor: pointer;
   font: inherit; font-size: 16px; line-height: 1; color: var(--muted); opacity: 0;
@@ -323,22 +324,69 @@ body.so-page header.so-head {
 .so-info.folded > :not(.so-i-title):not(.so-i-fold) { display: none; }
 .so-info.folded .so-fold-only { display: block; }
 .so-info.folded { padding-bottom: 8px; }
-.so-lead { font-size: var(--fs-lead); line-height: var(--lh-body); font-weight: 600; color: var(--text); }
-.so-i-title { font-size: var(--fs-lead); color: var(--accent); font-weight: 700; white-space: nowrap; }
-.so-i-concl { font-size: 22px; font-weight: 800; line-height: 1.35; color: var(--text); }
+.so-lead { font-size: var(--fs-lead); line-height: 1.7; font-weight: 400; color: var(--text); }
+.so-i-title { font-size: var(--fs-h2); line-height: 1.3; color: var(--text); font-weight: 600; white-space: nowrap; }
+.so-i-title .n { color: var(--accent); margin-right: 6px; }
+.so-i-concl { font-size: var(--fs-lead); font-weight: 400; line-height: 1.7; color: var(--text); }
 .so-i-key { display: flex; flex-direction: column; gap: 1px; }
-.so-i-key b { font-size: 32px; line-height: 1.15; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+.so-i-key b { font-size: 28px; line-height: 1.2; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
 .so-i-key span { font-size: var(--fs-label); color: var(--text); opacity: .8; line-height: var(--lh-base); }
 .so-i-key .so-sp-key { margin-top: 3px; opacity: 1; }
-.so-i-points { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-lead); line-height: var(--lh-base); color: var(--text); }
-.so-i-dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; font-size: var(--fs-lead); line-height: var(--lh-base); }
-.so-i-dl dt { color: var(--muted); white-space: nowrap; }
+.so-i-points { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-body); line-height: 1.7; color: var(--text); }
+.so-i-dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; font-size: var(--fs-body); line-height: 1.6; }
+.so-i-dl dt { color: var(--muted); font-size: var(--fs-label); padding-top: 1px; white-space: nowrap; }
+
+/* 肌肉骨节图：五行 = 枕骨 · 寰枕 · 寰椎 · 寰枢 · 枢椎；四列 = 骨 · 关节 · 肌肉竖条 · 起止点文字 */
+.so-fig { display: grid; grid-template-columns: 66px 34px 12px minmax(0, 1fr); grid-template-rows: minmax(30px, auto) 16px minmax(28px, auto) 16px minmax(30px, auto);
+  column-gap: 8px; margin-top: 8px; font-size: var(--fs-label); line-height: 1.45; }
+.so-f-bone { grid-column: 1; display: flex; align-items: center; justify-content: center; border-radius: 5px; font-size: var(--fs-label); color: #3f3a30; white-space: nowrap; }
+.so-f-bone.skull { background: var(--so-bone); }
+.so-f-bone.c1 { background: color-mix(in srgb, var(--so-c1) 38%, var(--so-bone)); }
+.so-f-bone.c2 { background: color-mix(in srgb, var(--so-c2) 34%, var(--so-bone)); }
+.so-f-joint { grid-column: 2; align-self: center; color: color-mix(in srgb, var(--muted) 55%, transparent); white-space: nowrap; }
+.so-f-joint.on { color: var(--accent); font-weight: 600; }
+.so-f-bar { grid-column: 3; justify-self: center; width: 10px; margin: 10px 0; border-radius: 5px; background: var(--so-muscle); position: relative; }
+.so-f-at { grid-column: 4; align-self: center; color: var(--text); }
+.so-f-at b { font-weight: 600; margin-right: 6px; }
+.so-f-at.o b { color: var(--so-origin); }
+/* 起止点圆点：竖条两端 */
+.so-fig .so-f-bar::before, .so-fig .so-f-bar::after { content: ""; position: absolute; left: -1px; width: 12px; height: 12px; border-radius: 50%; }
+.so-fig .so-f-bar::before { top: -3px; background: var(--so-insert); }
+.so-fig .so-f-bar::after { bottom: -3px; background: var(--so-origin); }
+/* 三格：点头 · 转头 · 枕下三角 */
+.so-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin-top: 8px; }
+.so-cell { display: flex; flex-direction: column; gap: 3px; padding: 8px 6px 9px 0; cursor: default; }
+.so-cell + .so-cell { border-left: 1px solid var(--border); padding-left: 10px; }
+.so-cell .k { font-size: var(--fs-label); color: var(--muted); }
+.so-cell .v { display: flex; align-items: center; gap: 6px; font-size: var(--fs-body); line-height: 1.5; white-space: nowrap; }
+.so-g { width: 14px; text-align: center; font-weight: 400; color: var(--muted); }
+.so-g.short { color: var(--so-shorten-text); font-weight: 600; }
+/* 主题表（三角与神经）：分组小标题 + 两列行；当前行左侧一道强调色、名称加深 */
+.so-table { display: flex; flex-direction: column; margin-top: 4px; }
+.so-t-group { font-size: var(--fs-label); color: var(--muted); margin: 10px 0 2px; }
+.so-t-row { display: grid; grid-template-columns: 84px minmax(0, 1fr); column-gap: 10px; align-items: baseline; text-align: left; width: 100%;
+  border: 0; border-top: 1px solid var(--border); background: none; color: var(--text); font: inherit; padding: 5px 0 5px 8px; cursor: pointer; position: relative; }
+.so-t-group + .so-t-row { border-top-color: var(--so-rule); }
+.so-t-row:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+.so-t-row.on::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 3px; border-radius: 2px; background: var(--accent); }
+.so-t-k { font-size: var(--fs-label); color: var(--muted); white-space: nowrap; }
+.so-t-k .n { color: var(--accent); margin-right: 4px; }
+.so-t-row.on .so-t-k { color: var(--text); font-weight: 600; }
+.so-t-v { font-size: var(--fs-body); line-height: 1.55; display: flex; flex-direction: column; gap: 1px; }
+.so-t-edge { display: flex; align-items: center; gap: 6px; }
+.so-t-edge b { font-weight: 400; margin-left: 2px; }
+.so-t-tag, .so-t-more { font-size: var(--fs-caption); color: var(--muted); }
+.so-t-tag { margin-left: 6px; white-space: nowrap; }
+.so-t-more { color: var(--accent); }
+.so-tri { width: 22px; height: 18px; flex: none; }
+.so-tri path { fill: none; stroke: color-mix(in srgb, var(--muted) 55%, transparent); stroke-width: 1.6; stroke-linejoin: round; }
+.so-tri path.e { stroke: var(--so-muscle); stroke-width: 2.6; stroke-linecap: round; }
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; vertical-align: 1px; }
 .dot.o { background: var(--so-origin); }
 .dot.i { background: var(--so-insert); }
 .so-i-meta { font-size: var(--fs-label); color: var(--muted); line-height: var(--lh-base); }
 .so-i-meta .sep { margin: 0 6px; }
-.so-i-ev { border: 0; background: none; padding: 0; cursor: pointer; font: inherit; color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.so-i-ev { border: 0; background: none; padding: 0; cursor: pointer; font: inherit; color: var(--accent); font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
 .so-i-evidence { font-size: var(--fs-label); line-height: var(--lh-base); color: var(--text); display: flex; flex-direction: column; gap: 6px; padding-top: 6px; border-top: 1px solid var(--border); }
 .so-i-evidence ul { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: var(--fs-caption); }
 

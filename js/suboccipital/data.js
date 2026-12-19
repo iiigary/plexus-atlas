@@ -68,30 +68,40 @@ export const RANGE = {
 
 // ---------- 肌肉 ----------
 // from / to 为起点、止点所在的节段；ATTACH 为附着区中心：离骨 < 0.3 cm 的肌肉顶点的重心
+// 信息框的三格（2026-12-19）：nod 点头时长度（short 仰头缩短、低头拉长 / same 不变），rot 转头时（ipsi 向同侧缩短、对侧拉长 / same 几乎不变），
+//   tri 与枕下三角的关系（medial 在三角内侧、不参与围成 / sm 内上边 / sl 外上边 / il 外下边）。依据见 docs/sources.md 2026-12-19 各行，模型长度面板逐条对过
 export const MUSCLES = [
   {
     id: 'rcpmin', name: '头后小直肌', en: 'Rectus capitis posterior minor', from: 'c1', to: 'skull',
     origin: '寰椎后弓的后结节', insertion: '枕骨下项线内侧部及其与枕骨大孔之间的骨面',
     action: '伸头（寰枕关节）', nerve: '枕下神经（C1 后支）',
     note: '四条里最靠内侧、最短的一条，只跨过寰枕关节。',
+    nod: 'short', rot: 'same', tri: 'medial',
+    evidence: ['在体测量：枕寰每侧轴向旋转只有 1.7 ± 1.5°，寰枢有 36.2 ± 4.5°，所以只跨寰枕关节的肌肉转头时长度几乎不变。', '枕下三角的三条边是头后大直肌、头上斜肌、头下斜肌，头后小直肌不在其中。'], refs: ['Ishii 2004'],
   },
   {
     id: 'rcpmaj', name: '头后大直肌', en: 'Rectus capitis posterior major', from: 'c2', to: 'skull',
     origin: '枢椎棘突', insertion: '枕骨下项线外侧部及其下方的骨面',
     action: '伸头；使头转向同侧', nerve: '枕下神经（C1 后支）',
     note: '起点比头后小直肌低一节，跨过寰枕、寰枢两个关节。',
+    nod: 'short', rot: 'ipsi', tri: 'sm',
+    evidence: ['在体测量：寰枢每侧轴向旋转 36.2 ± 4.5°，头后大直肌跨过寰枢关节，随转头变长变短。'], refs: ['Ishii 2004'],
   },
   {
     id: 'ocs', name: '头上斜肌', en: 'Obliquus capitis superior', from: 'c1', to: 'skull',
     origin: '寰椎横突', insertion: '枕骨上、下项线之间的外侧部，头半棘肌止点外侧，与头后大直肌止点部分重叠',
     action: '伸头；使头侧屈向同侧', nerve: '枕下神经（C1 后支）',
     note: '从外侧的寰椎横突斜向后上，止于颅骨。',
+    nod: 'short', rot: 'same', tri: 'sl',
+    evidence: ['在体测量：枕寰每侧轴向旋转只有 1.7 ± 1.5°，寰枢有 36.2 ± 4.5°，所以只跨寰枕关节的肌肉转头时长度几乎不变。'], refs: ['Ishii 2004'],
   },
   {
     id: 'oci', name: '头下斜肌', en: 'Obliquus capitis inferior', from: 'c2', to: 'c1',
     origin: '枢椎棘突及邻近椎弓板', insertion: '寰椎横突',
     action: '使寰椎连同头转向同侧（寰枢关节）', nerve: '枕下神经（C1 后支）',
     note: '四条里唯一不附着于颅骨的一条。',
+    nod: 'same', rot: 'ipsi', tri: 'il',
+    evidence: ['在体测量：寰枢每侧轴向旋转 36.2 ± 4.5°，头下斜肌跨过寰枢关节，随转头变长变短。'], refs: ['Ishii 2004'],
   },
 ];
 export const muscleById = Object.fromEntries(MUSCLES.map(m => [m.id, m]));
@@ -203,6 +213,7 @@ const P0 = { nod: 0, rot: 0, fhp: 0, flex: 0 };
 // hot：模型上编号热点的位置（右侧）：{ p, seg } 为节段坐标；{ muscle } 取该肌右侧起止点连线中点；{ tri: true } 取右侧枕下三角中心
 const muscleItem = m => ({
   id: m.id, title: m.name, muscle: m.id, conclusion: m.note, hot: { muscle: m.id }, cam: 'near',
+  evidence: m.evidence, refs: m.refs,
 });
 export const TOPICS = [
   {
@@ -238,16 +249,18 @@ export const TOPICS = [
     id: 'triangle', label: '三角与神经', cam: 'obliqueR', pose: P0, lengths: false, tour: 2,
     layers: { superficial: false, skull: true, triangle: true, subocc: true, gon: true, artery: true },
     lead: '三条肌肉围成枕下三角，里面有椎动脉和枕下神经。',
+    // table：一句话的条目合成一张表（2026-12-19），group 是表里的分组；有要点的条目（枕大神经）仍单独成框，在表里占一行
+    table: true,
     items: [
-      { id: 'edges', title: '三条边', focus: ['rcpmaj', 'ocs', 'oci'], see: 'triangle', cam: 'obliqueR', hot: { tri: true },
+      { id: 'edges', group: '枕下三角', title: '三条边', focus: ['rcpmaj', 'ocs', 'oci'], see: 'triangle', cam: 'obliqueR', hot: { tri: true },
         conclusion: '内上头后大直肌，外上头上斜肌，外下头下斜肌。' },
-      { id: 'floor', title: '底与顶', see: 'floor', cam: 'obliqueR', hot: { p: [-1.6, 0.3, -0.2], seg: 'c1' },
+      { id: 'floor', group: '枕下三角', title: '底与顶', see: 'floor', cam: 'obliqueR', hot: { p: [-1.6, 0.3, -0.2], seg: 'c1' },
         conclusion: '底是寰枕后膜和寰椎后弓，表面盖着头半棘肌。' },
-      { id: 'artery', title: '椎动脉', see: 'artery', cam: 'obliqueR', hot: { p: [-2.9, 1.25, 1.6], seg: 'c1' },
+      { id: 'artery', group: '三角里', title: '椎动脉', see: 'artery', cam: 'obliqueR', hot: { p: [-2.9, 1.25, 1.6], seg: 'c1' },
         conclusion: '椎动脉第三段（V3）走在寰椎后弓上面。' },
-      { id: 'subocc', title: '枕下神经', see: 'subocc', cam: 'obliqueR', hot: { p: [-3.5, 1.3, 0.2], seg: 'c1' }, // 到头上斜肌的肌支末端，避开三角中心的热点
+      { id: 'subocc', group: '三角里', title: '枕下神经', see: 'subocc', cam: 'obliqueR', hot: { p: [-3.5, 1.3, 0.2], seg: 'c1' }, // 到头上斜肌的肌支末端，避开三角中心的热点
         conclusion: '在椎动脉与寰椎后弓之间穿出，支配四条枕下肌。', tags: ['C1 后支'] },
-      { id: 'gon', title: '枕大神经', see: 'gon', cam: 'gon', hot: { p: [-2.1, 3.3, -3.45], seg: 'skull' },
+      { id: 'gon', group: '枕大神经', title: '枕大神经', see: 'gon', cam: 'gon', hot: { p: [-2.1, 3.3, -3.45], seg: 'skull' },
         conclusion: '枕大神经绕头下斜肌、穿头半棘肌上行。', key: { v: '6 个', l: '沿途卡压点' },
         tags: ['25 个标本（卡压点）', '小样本 n=4（穿行比例）', '神经为示意'],
         points: ['最深一处在头下斜肌与头半棘肌之间', '第二处是穿入头半棘肌的位置', '穿斜方肌本身占 75%，穿其腱膜占 25%'],
@@ -257,9 +270,9 @@ export const TOPICS = [
           '本页的枕下神经和枕大神经是按骨性标志补画的，位置为示意。',
         ],
         refs: ['Lainé 2022', 'Janis 2010'] },
-      { id: 'cp1', title: '卡压点 1', see: 'cp1', cam: 'gon', hot: { p: [-1.9, -1.6, -0.45], seg: 'c2' },
+      { id: 'cp1', group: '枕大神经', title: '卡压点 1', see: 'cp1', cam: 'gon', hot: { p: [-1.9, -1.6, -0.45], seg: 'c2' },
         conclusion: '头下斜肌与头半棘肌之间，最深的一处。' },
-      { id: 'cp2', title: '卡压点 2', see: 'cp2', cam: 'gon', hot: { p: [-1.9, 1.4, -1.85], seg: 'c1' },
+      { id: 'cp2', group: '枕大神经', title: '卡压点 2', see: 'cp2', cam: 'gon', hot: { p: [-1.9, 1.4, -1.85], seg: 'c1' },
         conclusion: '穿入头半棘肌处，由深到浅第二处。' },
     ],
   },

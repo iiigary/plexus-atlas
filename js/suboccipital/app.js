@@ -431,13 +431,20 @@ function renderInfo() {
     box.querySelector('.so-i-ev')?.addEventListener('click', () => { state.evidence = !state.evidence; renderInfo(); });
     layoutInfo();
   };
+  // 一句话的条目合成一张表：未选条目、或选中的条目没有要点时显示
+  if (topic().table && !(c && (c.points || c.key))) {
+    // 标题行下直接是表，不再放导语：表本身就是这一主题的内容
+    box.innerHTML = `<div class="so-i-head"><span class="so-i-title">${esc(topic().label)}</span>${fold}</div>${topicTable(c)}`;
+    box.querySelectorAll('.so-t-row').forEach(r => r.addEventListener('click', () => select(r.dataset.id)));
+    return done();
+  }
   if (!c) {
     // 未选条目：只有一句导语，没有标题行；收起时只留主题名
     box.innerHTML = `<div class="so-i-head so-fold-only"><span class="so-i-title">${esc(topic().label)}</span>${fold}</div><p class="so-lead">${esc(topic().lead)}</p>`;
     if (!state.infoFolded) box.querySelector('.so-lead').before(box.querySelector('.so-i-fold'));
     return done();
   }
-  const i = topic().items.indexOf(c), n = numbered() ? NUM[i] + ' ' : '';
+  const i = topic().items.indexOf(c), n = numbered() ? `<span class="n">${NUM[i]}</span>` : '';
   const m = c.muscle ? muscleById[c.muscle] : null;
   // 标题行：左编号和条目名，右拉丁名（只有肌肉有；其他条目留空，不重复顶栏的主题）；下方一条细线
   const head = `<div class="so-i-head"><span class="so-i-title">${n}${esc(c.title)}</span>${m ? `<span class="so-i-sub">${esc(m.en)}</span>` : ''}${fold}</div>`;
@@ -445,8 +452,9 @@ function renderInfo() {
   const legend = c.id === 'proprio'
     ? '<span class="so-sp-key"><i class="sp1"></i>98 <i class="sp2"></i>190 <i class="sp3"></i>242 个/克 · 越深越密</span>' : '';
   const key = c.key ? `<p class="so-i-key"><b class="num">${esc(c.key.v)}</b><span>${esc(c.key.l)}</span>${legend}</p>` : '';
+  // 肌肉：骨节图（起止点、跨过的关节）→ 三格（点头、转头、枕下三角）→ 作用和支配
   const pts = m
-    ? `<dl class="so-i-dl"><dt><i class="dot o"></i>起点</dt><dd>${esc(m.origin)}</dd><dt><i class="dot i"></i>止点</dt><dd>${esc(m.insertion)}</dd><dt>作用</dt><dd>${esc(m.action)}</dd><dt>支配</dt><dd>${esc(m.nerve)}</dd></dl>`
+    ? muscleFigure(m) + muscleStrip(m) + `<dl class="so-i-dl"><dt>作用</dt><dd>${esc(m.action)}</dd><dt>支配</dt><dd>${esc(m.nerve)}</dd></dl>`
     : (c.points ? `<div class="so-i-points">${c.points.map(p => `<p>${esc(p)}</p>`).join('')}</div>` : '');
   const meta = (c.tags || []).map(esc);
   if (c.demo === 'frt' && state.frtPos) meta.push('阳性示例：受限侧任意设为右侧');
@@ -457,6 +465,54 @@ function renderInfo() {
   box.innerHTML = `${head}<p class="so-i-concl">${esc(c.conclusion)}</p>${key}${pts}`
     + `${meta.length ? `<p class="so-i-meta">${meta.join('<span class="sep">·</span>')}</p>` : ''}${ev}`;
   done();
+}
+
+// 主题表：按 group 分组，一行一个条目（编号、名称 | 结论），当前条目高亮；点一行选中该条目。
+// 「三条边」一行按肌肉的 tri 字段列出三条边，图标同肌肉信息框的三角那格
+function topicTable(c) {
+  const items = topic().items, groups = [...new Set(items.map(it => it.group))];
+  const edges = () => ['sm', 'sl', 'il'].map(t => {
+    const m = MUSCLES.find(x => x.tri === t);
+    return `<span class="so-t-edge"><svg class="so-tri" viewBox="0 0 22 18" aria-hidden="true"><path d="M10 1 L21 10 L5 17 Z"/><path class="e" d="${TRI[t][2]}"/></svg>${TRI[t][0]}<b>${esc(m.name)}</b></span>`;
+  }).join('');
+  const row = it => {
+    const i = items.indexOf(it), n = numbered() ? `<span class="n">${NUM[i]}</span>` : '';
+    // 有要点的条目（枕大神经）在表里只留结论和「详情」，样本量等标注留在它自己的信息框
+    const detail = it.points || it.key;
+    const tag = !detail && it.tags ? `<span class="so-t-tag">${it.tags.map(esc).join(' · ')}</span>` : '';
+    const val = it.id === 'edges' ? edges() : `<span>${esc(it.conclusion)}${tag}</span>`;
+    const more = detail ? '<span class="so-t-more">详情 ›</span>' : '';
+    return `<button class="so-t-row${it === c ? ' on' : ''}" data-id="${it.id}" aria-current="${it === c}"><span class="so-t-k">${n}${esc(it.title)}</span><span class="so-t-v">${val}${more}</span></button>`;
+  };
+  return '<div class="so-table">' + groups.map(g => `<p class="so-t-group">${esc(g)}</p>${items.filter(it => it.group === g).map(row).join('')}`).join('') + '</div>';
+}
+
+// 骨节图：枕骨、寰椎、枢椎竖排（颜色同模型），中间两行是关节，肌肉画成从起点到止点的竖条，跨过的关节标强调色
+const FIG_ROW = { skull: 1, c1: 3, c2: 5 };
+function muscleFigure(m) {
+  const a = FIG_ROW[m.from], b = FIG_ROW[m.to], top = Math.min(a, b), bot = Math.max(a, b);
+  const joint = (row, name) => `<span class="so-f-joint${row > top && row < bot ? ' on' : ''}" style="grid-row:${row}">${name}</span>`;
+  const label = (row, kind, text) => `<span class="so-f-at ${kind}" style="grid-row:${row}"><b>${kind === 'o' ? '起' : '止'}</b>${esc(text)}</span>`;
+  return `<div class="so-fig" aria-label="${esc(m.name)}：起于${esc(m.origin)}，止于${esc(m.insertion)}">`
+    + `<span class="so-f-bone skull" style="grid-row:1">枕骨</span><span class="so-f-bone c1" style="grid-row:3">寰椎 C1</span><span class="so-f-bone c2" style="grid-row:5">枢椎 C2</span>`
+    + joint(2, '寰枕') + joint(4, '寰枢')
+    + `<span class="so-f-bar" style="grid-row:${top} / ${bot + 1}"></span>`
+    + label(b, 'i', m.insertion) + label(a, 'o', m.origin) + '</div>';
+}
+// 三格：长度变化用箭头（↓ 缩短，颜色同长度面板；＝ 不变），三角用小图标标出是哪条边
+const LEN_TEXT = { nod: { short: '仰头缩短', same: '长度不变' }, rot: { ipsi: '向同侧缩短', same: '几乎不变' } };
+const LEN_TIP = { nod: { short: '仰头时缩短，低头时拉长', same: '不跨寰枕关节，点头时长度不变' },
+  rot: { ipsi: '向同侧转头时缩短，对侧拉长', same: '只跨寰枕关节，转头时长度几乎不变' } };
+const TRI = { medial: ['在内侧', '在头后大直肌内侧，不参与围成枕下三角', 'M1 2 L1 13'], sm: ['内上边', '构成枕下三角的内上边', 'M10 1 L5 17'],
+  sl: ['外上边', '构成枕下三角的外上边', 'M10 1 L21 10'], il: ['外下边', '构成枕下三角的外下边', 'M5 17 L21 10'] };
+function muscleStrip(m) {
+  const len = (k, label) => {
+    const v = m[k], short = v !== 'same';
+    return `<div class="so-cell" title="${LEN_TIP[k][v]}"><span class="k">${label}</span><span class="v"><b class="so-g${short ? ' short' : ''}">${short ? '↓' : '＝'}</b>${LEN_TEXT[k][v]}</span></div>`;
+  };
+  const [t, tip, d] = TRI[m.tri];
+  return `<div class="so-strip">${len('nod', '点头')}${len('rot', '转头')}`
+    + `<div class="so-cell" title="${tip}"><span class="k">枕下三角</span><span class="v"><svg class="so-tri" viewBox="0 0 22 18" aria-hidden="true"><path d="M10 1 L21 10 L5 17 Z"/><path class="e" d="${d}"/></svg>${t}</span></div></div>`;
 }
 
 // 信息框最高到画布一半，且不盖住长度面板；超出时框内滚动。宽屏时镜头按信息框宽度左移

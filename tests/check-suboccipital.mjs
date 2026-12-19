@@ -164,6 +164,14 @@ check('条目三层：结论 ≤ 25 字，要点 2–3 条，有证据的就有�
     (c.refs || []).forEach(r => assert.ok(REFS[r], `${c.title}：${r}`));
   }
   for (const m of MUSCLES) assert.ok(len(m.note) <= 25, `${m.name} 备注作结论，${len(m.note)} 字`);
+  // 信息框三格要和起止点节段一致：止于颅骨的跨寰枕关节、点头时缩短；起于枢椎、止于颅骨以外或颅骨的跨寰枢关节、转头时变化
+  for (const m of MUSCLES) {
+    assert.equal(m.nod, m.to === 'skull' ? 'short' : 'same', `${m.name} 点头一格与节段不符`);
+    assert.equal(m.rot, m.from === 'c2' ? 'ipsi' : 'same', `${m.name} 转头一格与节段不符`);
+    assert.ok(['medial', 'sm', 'sl', 'il'].includes(m.tri), `${m.name} 三角一格`);
+  }
+  for (const t of TOPICS.filter(t => t.table)) for (const it of t.items) assert.ok(it.group, `${t.label}·${it.title} 缺 group`);
+  assert.deepEqual(MUSCLES.filter(m => m.tri !== 'medial').map(m => m.tri).sort(), ['il', 'sl', 'sm'], '三角三条边各一条肌肉');
 });
 
 check('屈颈后寰枢每侧约 30°；阳性示例受限侧约 25°，另一侧不受影响', () => {

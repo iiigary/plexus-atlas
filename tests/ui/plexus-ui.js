@@ -56,7 +56,8 @@ export async function run({ theme = 'light' } = {}) {
         const pane = box(document.getElementById('limbPane') || info.parentElement);
         for (const el of info.querySelectorAll('.info-head h2, .info-tabs')) if (box(el).bottom > pane.bottom) say('信息框的标题或页签被截掉');
         const body = info.querySelector('.info-body');
-        if (body.clientHeight < 3 * 24) say(`信息框正文只剩 ${body.clientHeight} 像素高（不到 3 行）`);
+        // 信息框按内容定高：内容短时正文本来就矮，只有放不下（要滚动）时才要求至少 3 行
+        if (body.scrollHeight > body.clientHeight + 1 && body.clientHeight < 3 * 24) say(`信息框正文只剩 ${body.clientHeight} 像素高（不到 3 行）`);
       }
     }
   }

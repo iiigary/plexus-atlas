@@ -298,6 +298,7 @@ function resetAll() {
   setLimbWidth(null);
   state.show3d = { ...DEFAULT_3D };
   view3d.setCamPreset('front');
+  limb3d.resetView();
   updateUI();
 }
 
@@ -497,6 +498,7 @@ export function init() {
     keys: [
       ['点通路图 / 肢体图', '选中并溯源'],
       ['拖动 / 滚轮 / 右键', '3D：旋转 / 缩放 / 平移'],
+      ['双击肌肉模型', '回到前面观 / 后面观'],
       ['<kbd>↑</kbd> <kbd>↓</kbd>、翻页笔', '上一个 / 下一个损伤预设'],
       ['<kbd>←</kbd> <kbd>→</kbd>', '换损伤部位'],
       ['<kbd>Shift</kbd> + <kbd>←</kbd> <kbd>→</kbd>、<kbd>V</kbd>', '2D 通路图 / 3D 解剖'],

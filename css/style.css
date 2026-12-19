@@ -222,9 +222,9 @@ header .toolbar .txt-btn[aria-expanded="true"] { color: var(--accent); }
 .tool-sep { width: 1px; height: 16px; background: var(--border); margin: 0 6px; flex: none; }
 
 /* ---------- 四层：顶栏 → 工具行 → 画布 | 右列（肢体图 + 信息框）→ 控制条 ---------- */
-/* 右列宽度：默认 360（通路图因此缩放约 0.85）→ 用户拖动的值（--limb-user）→ 反向题自测时自动放大 */
+/* 右列宽度：默认 380（2026-12-19 由 360 加宽，肢体图前后面观并排；再宽通路图文字会低于 12 像素）→ 用户拖动的值（--limb-user）→ 反向题自测时自动放大 */
 .workbench {
-  --limb-w: var(--limb-user, 360px);
+  --limb-w: var(--limb-user, 380px);
   display: grid;
   grid-template-columns: minmax(0, 1fr) 7px min(var(--limb-w), 70vw);
   flex: 1 1 0;
@@ -470,9 +470,10 @@ canvas#scene { position: absolute; inset: 0; width: 100%; height: 100%; display:
 .seg-solid .seg-btn { padding: 6px 13px; border-radius: 5px; box-shadow: none; }
 .seg-solid .seg-btn.active { background: var(--surface); color: var(--accent); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14); }
 
+/* 右列上下两段：信息框按内容定高（正文限高、长的在框内滚动），其余高度全给肢体图；文字因此贴底 */
 .limb-svg-box {
-  flex: 0 0 clamp(190px, 34vh, 320px);
-  min-height: 0;
+  flex: 1 1 0;
+  min-height: 180px;
   display: flex;
   position: relative;
 }
@@ -597,7 +598,7 @@ body:not(.info-collapsed) .limb-status { display: none; }
 .mini-chip.more { background: transparent; color: var(--muted); border-style: solid; font-weight: 500; }
 
 /* ---------- 信息框（右列肢体图下方，排在留白处：无底块，标题行下一条细线） ---------- */
-.info { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; border-top: 1px solid var(--border); padding-top: 10px; margin-top: 2px; }
+.info { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; border-top: 1px solid var(--border); padding-top: 10px; margin-top: 2px; }
 .info-head { flex: none; }
 .tag-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .tag-row:empty { display: none; }
@@ -610,8 +611,10 @@ body:not(.info-collapsed) .limb-status { display: none; }
   color: var(--accent);
 }
 .tag.lesion { background: rgba(220, 38, 38, 0.14); color: var(--lesion-color); }
-.info h2 { font-size: var(--fs-h2); font-weight: 700; line-height: var(--lh-tight); letter-spacing: 0.01em; }
-.tag-row + h2 { margin-top: 6px; }
+.info h2 { display: inline; font-size: var(--fs-h2); font-weight: 700; line-height: var(--lh-tight); letter-spacing: 0.01em; }
+/* 标题和英文名排在一行（放不下时英文名接着折行），下一行是结论 */
+.info .info-head .en-name { display: inline; margin-left: 8px; }
+.tag-row { margin-bottom: 6px; }
 .info .en-name { font-size: var(--fs-label); color: var(--muted); margin: 2px 0 2px; }
 .info-gist { font-size: var(--fs-body); font-weight: 600; line-height: var(--lh-base); margin-top: 4px; }
 .info-gist:empty { display: none; }
@@ -631,7 +634,8 @@ body:not(.info-collapsed) .limb-status { display: none; }
 .info-tab:hover { color: var(--text); }
 .info-tab.active { color: var(--accent); font-weight: 600; box-shadow: inset 0 -2px 0 currentColor; }
 .info-toggle { margin-left: auto; padding-right: 0; }
-.info-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; padding-top: 8px; }
+/* 正文限高（至少 3 行），长的在框内滚动；标题区长短不一，所以限正文而不限整个信息框 */
+.info-body { flex: 1 1 auto; min-height: 0; max-height: max(76px, 20vh); overflow-y: auto; scrollbar-width: thin; padding-top: 8px; }
 .info-pane { display: none; }
 .info-pane.on { display: block; }
 .info-pane h3 { font-size: var(--fs-caption); font-weight: 600; letter-spacing: var(--ls-caps); color: var(--muted); margin-bottom: 3px; }
@@ -782,7 +786,7 @@ body:not(.info-collapsed) .limb-status { display: none; }
   .legend { position: static; padding: 4px 14px 8px; }
   .viewport3d { height: 62vh; flex: none; }
   .limb-svg-box, body.info-collapsed .limb-svg-box { flex: none; height: 320px; }
-  .info-body { overflow: visible; }
+  .info-body { overflow: visible; max-height: none; }
 }
 @media screen and (max-width: 640px) {
   .brand h1 { font-size: var(--fs-title); }
@@ -816,11 +820,10 @@ body:not(.info-collapsed) .limb-status { display: none; }
   .limb-header, .limb-svg-box, .limb-status { grid-column: 1; }
   .limb-svg-box, body.info-collapsed .limb-svg-box { flex: none; height: 300px; }
   svg#limbSvg { height: auto; }
-  .l3-tools { display: none !important; }
   /* 打印时信息框各节全部展开 */
   .info, .info.collapsed { display: block; grid-column: 2; grid-row: 1 / span 3; border-top: none; }
   .info.collapsed .info-head { display: block; }
-  .info-body { overflow: visible; }
+  .info-body { overflow: visible; max-height: none; }
   .info-pane, .info.collapsed .info-pane { display: block; break-inside: avoid; margin-bottom: 8px; }
   .mini-chip { border-color: var(--border); }
 }

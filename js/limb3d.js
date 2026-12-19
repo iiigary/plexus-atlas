@@ -3,6 +3,8 @@
 // 取自 assets/plexus/ 的 Z-Anatomy 网格（CC BY-SA 4.0，与「3D 解剖」视图共用，坐标系相同）。
 // 每块肌肉的状态（与 SVG 分区的类名相同：active-motor、active-lesion…）由 limb.js 每次高亮时传进来，
 // 所以图上的说法和下方摘要始终一致。按需渲染：只有拖动、补间、状态变化时才画。
+// 前面观和后面观左右并排画在同一块画布上：左半是受控镜头（前面观），右半的镜头总在它绕竖轴转 180° 的位置，
+// 拖动任一半，两边一起转，始终一前一后。
 import { PlexusModel, META, LIMB } from './atlas.js';
 import * as THREE from 'three';
 import { OrbitControls } from '../vendor/OrbitControls.js';
@@ -21,13 +23,14 @@ async function loadParts() {
   return [...main, ...extra.filter(p => p.zone && !have.has(p.zone))];
 }
 
-let root, canvas, labelBox, renderer, scene, camera, controls;
-let ready = false, visible = false, raf = 0, tween = null;
+let root, canvas, labelBox, renderer, scene, camera, cameraBack, controls;
+let ready = false, visible = false, raf = 0;
 let onClick = () => {}, onHover = () => {};
 const zones = new Map();   // id → { mat, meshes[], c: Vector3, label, status, linked, flashUntil }
 const pickables = [];      // 肌肉 + 骨骼（骨骼只用来挡住后面的点击）
 const bgMats = { muscle: null, bone: null, rib: null };
 let hoverId = null, fitDist = 150;
+const frontLights = [], backLights = [];
 const center = new THREE.Vector3();
 let C = {};
 
@@ -108,49 +111,42 @@ function buildScene(parts) {
 }
 
 // ---------- 镜头 ----------
-// 前面观：镜头在前方（+Z），右臂在画面左侧；后面观转到背后
-function viewGoal(name) {
-  const az = name === 'back' ? Math.PI : 0;
-  const d = fitDist / Math.max(0.6, Math.min(1, camera.aspect / 0.62));
-  return { az, d, target: center.clone() };
+// 前面观：镜头在前方（+Z），右臂在左半画面的左侧；右半的后面观镜头由它绕竖轴转 180° 得到
+function fitDistance() {
+  return fitDist / Math.max(0.6, Math.min(1, camera.aspect / 0.62));
 }
 
-export function setView(name) {
-  if (!ready) return;
-  const from = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
-  const goal = viewGoal(name);
-  // 走较近的一侧转过去
-  let dAz = goal.az - from.theta;
-  dAz = Math.atan2(Math.sin(dAz), Math.cos(dAz));
-  tween = { t0: performance.now(), from, target0: controls.target.clone(), goal, dAz };
-  root.querySelectorAll('.l3-view').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+const halfTurn = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);
+function syncBack() {
+  cameraBack.position.copy(camera.position).sub(controls.target).applyQuaternion(halfTurn).add(controls.target);
+  cameraBack.quaternion.copy(halfTurn).multiply(camera.quaternion);
+  cameraBack.updateMatrixWorld();
+}
+
+// 回到正前方（左半正前、右半正后）：双击画布或「重置」
+export function resetView() {
+  if (!controls) return;
+  controls.target.copy(center);
+  camera.position.set(0, 0, fitDistance()).add(center);
+  camera.lookAt(center);
+  controls.update();
   invalidate();
 }
 
-function stepTween(now) {
-  if (!tween) return false;
-  const t = Math.min(1, (now - tween.t0) / 650);
-  const e = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
-  const { from, goal, dAz } = tween;
-  const s = new THREE.Spherical(
-    from.radius + (goal.d - from.radius) * e,
-    from.phi + (Math.PI / 2 - from.phi) * e,
-    from.theta + dAz * e,
-  );
-  controls.target.lerpVectors(tween.target0, goal.target, e);
-  camera.position.setFromSpherical(s).add(controls.target);
-  camera.lookAt(controls.target);
-  if (t >= 1) tween = null;
-  return true;
+// 画面左半是前面观，右半是后面观；返回指针所在的那一半的镜头和半幅内的归一化坐标
+function viewAt(clientX, clientY) {
+  const r = canvas.getBoundingClientRect();
+  const half = r.width / 2;
+  const back = clientX - r.left > half;
+  const x = clientX - r.left - (back ? half : 0);
+  return { cam: back ? cameraBack : camera, ndc: new THREE.Vector2((x / half) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1) };
 }
 
 // ---------- 拾取 ----------
 const raycaster = new THREE.Raycaster();
-const pointer = new THREE.Vector2();
 function pick(ev) {
-  const r = canvas.getBoundingClientRect();
-  pointer.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
-  raycaster.setFromCamera(pointer, camera);
+  const { cam, ndc } = viewAt(ev.clientX, ev.clientY);
+  raycaster.setFromCamera(ndc, cam);
   let faded = null;
   for (const h of raycaster.intersectObjects(pickables, false)) {
     const { zoneId } = h.object.userData;
@@ -164,7 +160,7 @@ function pick(ev) {
 
 function bindPointer() {
   let down = null;
-  canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; tween = null; });
+  canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; });
   canvas.addEventListener('pointermove', e => {
     if (e.buttons) return;
     setHover(pick(e));
@@ -246,9 +242,10 @@ export function setTheme() {
 // ---------- 标签：悬停的、被摘要芯片指着的肌肉；高亮的肌肉不多时也标上 ----------
 // 受累肌肉一多（如上干损伤），标签会盖住模型，名称改由下方摘要列出，悬停芯片时再在图上标出
 const MAX_STATUS_LABELS = 3;
-const tmp = new THREE.Vector3();
+const tmp = new THREE.Vector3(), toFront = new THREE.Vector3();
 function updateLabels() {
-  const w = canvas.clientWidth, h = canvas.clientHeight;
+  const w = canvas.clientWidth / 2, h = canvas.clientHeight;
+  toFront.copy(camera.position).sub(controls.target);
   const items = [];
   const labelled = [...zones.values()].filter(z => z.status && z.status !== 'spared');
   const showStatus = labelled.length <= MAX_STATUS_LABELS;
@@ -256,9 +253,12 @@ function updateLabels() {
     const hot = z.id === hoverId || z.linked || z.flashUntil > performance.now();
     const on = hot || (showStatus && z.status && z.status !== 'spared');
     if (!on) { z.label.style.visibility = 'hidden'; return; }
-    tmp.copy(z.c).project(camera);
-    const x = ((tmp.x + 1) / 2) * w, y = ((1 - tmp.y) / 2) * h;
-    if (tmp.z > 1 || x < 0 || x > w || y < 0 || y > h) { z.label.style.visibility = 'hidden'; return; }
+    // 每块肌肉只标一次：朝前的标在前面观（左半），朝后的标在后面观（右半）
+    const back = tmp.copy(z.c).sub(controls.target).dot(toFront) < 0;
+    tmp.copy(z.c).project(back ? cameraBack : camera);
+    const x = ((tmp.x + 1) / 2) * w + (back ? w : 0), y = ((1 - tmp.y) / 2) * h;
+    const x0 = back ? w : 0;
+    if (tmp.z > 1 || x < x0 || x > x0 + w || y < 0 || y > h) { z.label.style.visibility = 'hidden'; return; }
     items.push({ z, x, y, pri: hot ? 2 : 1 });
   });
   items.sort((a, b) => b.pri - a.pri);
@@ -283,12 +283,21 @@ function invalidate() {
 
 function frame(now) {
   raf = 0;
-  const moving = stepTween(now);
   const damping = controls.update();
-  renderer.render(scene, camera);
+  syncBack();
+  const w = canvas.clientWidth, h = canvas.clientHeight, half = w / 2;
+  renderer.setScissorTest(true);
+  [[camera, frontLights, 0], [cameraBack, backLights, half]].forEach(([cam, lights, x]) => {
+    frontLights.forEach(l => { l.visible = lights === frontLights; });
+    backLights.forEach(l => { l.visible = lights === backLights; });
+    renderer.setViewport(x, 0, half, h);
+    renderer.setScissor(x, 0, half, h);
+    renderer.render(scene, cam);
+  });
+  renderer.setScissorTest(false);
   updateLabels();
   const flashing = [...zones.values()].some(z => z.flashUntil > now);
-  if (moving || damping || flashing) invalidate();
+  if (damping || flashing) invalidate();
 }
 
 function resize() {
@@ -296,8 +305,7 @@ function resize() {
   const r = root.getBoundingClientRect();
   if (!r.width || !r.height) return;
   renderer.setSize(r.width, r.height, false);
-  camera.aspect = r.width / r.height;
-  camera.updateProjectionMatrix();
+  [camera, cameraBack].forEach(c => { c.aspect = r.width / 2 / r.height; c.updateProjectionMatrix(); });
   invalidate();
 }
 
@@ -314,12 +322,9 @@ export async function init(container, handlers = {}) {
   onClick = handlers.onZoneClick || onClick;
   onHover = handlers.onHover || onHover;
   root.innerHTML = `
-    <canvas class="l3-canvas" aria-label="${LIMB.title}肌肉三维模型：拖动旋转，滚轮缩放，点击肌肉溯源"></canvas>
+    <canvas class="l3-canvas" aria-label="${LIMB.title}肌肉三维模型，左半前面观、右半后面观：拖动旋转，滚轮缩放，双击复位，点击肌肉溯源"></canvas>
     <div class="l3-labels" aria-hidden="true"></div>
-    <div class="l3-tools" role="group" aria-label="视角">
-      <button type="button" class="l3-view active" data-view="front">前</button>
-      <button type="button" class="l3-view" data-view="back">后</button>
-    </div>`;
+    <span class="l3-title" style="left:25%">前面观</span><span class="l3-title" style="left:75%">后面观</span>`;
   canvas = root.querySelector('canvas');
   labelBox = root.querySelector('.l3-labels');
   try {
@@ -332,13 +337,18 @@ export async function init(container, handlers = {}) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     scene = new THREE.Scene();
     camera = new THREE.PerspectiveCamera(FOV, 1, 1, 2000);
+    cameraBack = camera.clone();
     scene.add(new THREE.HemisphereLight('#ffffff', '#475569', 0.75));
-    const key = new THREE.DirectionalLight('#ffffff', 1.9);
-    key.position.set(-40, 60, 80);
-    const fill = new THREE.DirectionalLight('#ffffff', 0.45);
-    fill.position.set(50, 10, -70);
-    camera.add(key, fill); // 灯跟着镜头转，前后面观的明暗一致
-    scene.add(camera);
+    // 灯跟着各自的镜头，前后面观的明暗一致；画哪一半就只开哪一组
+    [[camera, frontLights], [cameraBack, backLights]].forEach(([cam, list]) => {
+      const key = new THREE.DirectionalLight('#ffffff', 1.9);
+      key.position.set(-40, 60, 80);
+      const fill = new THREE.DirectionalLight('#ffffff', 0.45);
+      fill.position.set(50, 10, -70);
+      cam.add(key, fill);
+      list.push(key, fill);
+      scene.add(cam);
+    });
     buildScene(await loadParts());
   } catch (err) {
     console.warn(`${LIMB.title}网格加载失败，改用示意图`, err);
@@ -350,21 +360,15 @@ export async function init(container, handlers = {}) {
   controls.dampingFactor = 0.14;
   controls.minDistance = 15;
   controls.maxDistance = fitDist * 1.6;
+  controls.enablePan = false; // 平移在后面观里方向是反的，两半并排时容易糊涂
   controls.addEventListener('change', invalidate);
-  controls.addEventListener('start', () => {
-    tween = null;
-    root.querySelectorAll('.l3-view').forEach(b => b.classList.remove('active'));
-  });
-  root.querySelectorAll('.l3-view').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+  canvas.addEventListener('dblclick', resetView);
   bindPointer();
   new ResizeObserver(resize).observe(root);
 
   ready = true;
   resize();
-  const g = viewGoal('front');
-  controls.target.copy(g.target);
-  camera.position.set(0, 0, g.d).add(g.target);
-  controls.update();
+  resetView();
   restyle();
   return true;
 }

@@ -18,13 +18,9 @@
 .l3-label.quiz-extra { color: var(--muted); border-style: dashed; }
 .l3-label.hot { font-weight: 600; z-index: 1; }
 
-.l3-tools { position: absolute; top: 6px; right: 6px; display: flex; gap: 2px; padding: 2px;
-  border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
-.l3-view { min-width: 30px; padding: 3px 8px; border: 0; border-radius: 6px; background: none;
-  color: var(--muted); font: inherit; font-size: var(--fs-caption); cursor: pointer; }
-.l3-view:hover { color: var(--text); }
-.l3-view.active { background: var(--accent-soft); color: var(--accent); }
-.l3-view:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* 左半前面观、右半后面观的小标题（与示意图的「前面观 / 后面观」一致） */
+.l3-title { position: absolute; top: 2px; transform: translateX(-50%); pointer-events: none;
+  font-size: var(--fs-caption); color: var(--muted); }
 
 svg#limbSvg.is-hidden { display: none; }
 

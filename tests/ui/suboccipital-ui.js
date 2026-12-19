@@ -7,12 +7,12 @@
 //   1. 镜头：不透明的骨骼、肌肉不伸进右侧渐隐区；枕下肌不被画布左右边缘裁掉；
 //      编号热点、结构标签落在画布可用区内
 //   2. 标注：标签与标签、标签与热点不重叠
-//   3. 信息框：未展开证据时不需要滚动；不压长度面板
+//   3. 信息框：未展开证据时不需要滚动；不压长度面板；字号层级（标题最大，粗细只用 400 和 600）
 //   字幕、首次提示也不出画布、不进渐隐区
 //   4. 顶栏、工具行：文字没有被裁切，也没有一字一行的折行
 // 不检查颜色、对比度和动效：这些仍要看截图。
 
-import { wait, frames, shown, box, hit, reduceMotion, textFit } from './lib.js';
+import { wait, frames, shown, box, hit, reduceMotion, textFit, typeScale } from './lib.js';
 
 export async function run({ theme = 'light' } = {}) {
   const restore = reduceMotion();
@@ -64,6 +64,7 @@ export async function run({ theme = 'light' } = {}) {
     // 1280×720 及以上不该滚动；更小的窗口里信息框在框内滚动是允许的
     if (innerWidth >= 1280 && innerHeight >= 720 && shown(info) && !info.querySelector('.so-i-evidence') && info.scrollHeight > info.clientHeight + 2) say('信息框没展开证据就需要滚动');
     if (shown(info) && shown(len) && !len.classList.contains('idle') && hit(box(info), box(len))) say('信息框压着长度面板');
+    typeScale(info, { title: '.so-i-title', exempt: '.so-i-key b, .so-i-fold', say });
   }
   // 4. 顶栏、工具行（与条目无关，最后查一次）
   const bar = [...document.querySelectorAll('.so-head .so-txt, .so-head h1, .so-head .seg-btn, .so-topic, .so-toolrow .so-txt, .so-ix')]

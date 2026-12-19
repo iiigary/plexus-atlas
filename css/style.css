@@ -579,7 +579,7 @@ body:not(.info-collapsed) .limb-status { display: none; }
   border-radius: 4px;
   background: var(--accent-soft);
   color: var(--accent);
-  font-weight: 500;
+  font-weight: 400; /* 信息框里粗细只用 400 和 600；胶囊靠底色和边框区分 */
   cursor: pointer;
   border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
   font-family: inherit;
@@ -589,13 +589,13 @@ body:not(.info-collapsed) .limb-status { display: none; }
 .mini-chip:hover, .mini-chip:focus-visible, .mini-chip.linked { border-color: currentColor; background: var(--surface); outline: none; }
 .mini-chip.lesion { background: rgba(220, 38, 38, 0.14); color: var(--lesion-color); }
 /* 状态不只靠颜色：部分 = 虚线框，保留 = 点线框，多选 = 删除线 */
-.mini-chip.partial { background: transparent; border-style: dashed; border-color: currentColor; font-weight: 500; }
+.mini-chip.partial { background: transparent; border-style: dashed; border-color: currentColor; }
 .mini-chip.keep, .mini-chip.ok { background: color-mix(in srgb, var(--keep-color) 12%, transparent); color: var(--keep-color); }
 .mini-chip.keep { border-style: dotted; border-color: currentColor; }
 .mini-chip.missed { background: transparent; color: var(--lesion-color); border-style: dashed; border-color: currentColor; }
 .mini-chip.extra { background: var(--surface-2); color: var(--muted); text-decoration: line-through; }
 .mini-chip.pick { background: var(--accent-soft); }
-.mini-chip.more { background: transparent; color: var(--muted); border-style: solid; font-weight: 500; }
+.mini-chip.more { background: transparent; color: var(--muted); border-style: solid; }
 
 /* ---------- 信息框（右列肢体图下方，排在留白处：无底块，标题行下一条细线） ----------
    排版（2026-12-19）：字号三档（标题 20、内容 14–15、小标签和英文名 13），粗细两档（常规、600），

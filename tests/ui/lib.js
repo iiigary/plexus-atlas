@@ -34,3 +34,19 @@ export function labelClash(labels, { canvas, controls = [], say }) {
     for (const c of controls) if (hit(a.r, c.r)) say(`标签「${a.t}」被${c.name}挡住`);
   }
 }
+
+// 信息框的字号层级（设计原则第 3 节）：标题最大，只有关键数字可以比它大；粗细只用常规和 600。
+// 枕下肌群页曾把条目名做成 15 像素、结论 22 像素最粗一档，层级倒过来，用户一眼看出别扭（2026-12-19）
+export function typeScale(root, { title, exempt = '', say }) {
+  const t = root.querySelector(title);
+  if (!shown(root) || !shown(t)) return;
+  const max = parseFloat(getComputedStyle(t).fontSize);
+  for (const el of root.querySelectorAll('*')) {
+    if (!shown(el) || (exempt && el.closest(exempt))) continue;
+    const own = [...el.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent.trim()).join('');
+    if (!own) continue;
+    const cs = getComputedStyle(el), size = parseFloat(cs.fontSize), w = +cs.fontWeight;
+    if (size > max + 0.5) say(`「${own.slice(0, 12)}」${size} 像素，比标题 ${max} 还大`);
+    if (w !== 400 && w !== 600) say(`「${own.slice(0, 12)}」粗细 ${w}，只用 400 和 600`);
+  }
+}

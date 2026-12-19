@@ -6,10 +6,10 @@
 // 检查项：
 //   1. 主图字号：1280×720 时通路图文字的实际像素不低于 12；投影模式不比平时小
 //   2. 3D：标签互相重叠、被字幕挡住、出画布；画布上不放按钮（控件在工具行）
-//   3. 信息框：1280×720 时标题和页签完整可见，正文至少能显示 3 行（长的一节在框内滚动）
+//   3. 信息框：1280×720 时标题和页签完整可见，正文至少能显示 3 行（长的一节在框内滚动）；字号层级（标题最大，粗细只用 400 和 600）
 //   4. 顶栏、工具行、控制条、页签：文字没有被裁切、没有折成多行；页面不横向溢出
 // 不检查颜色、对比度和动效：这些仍要看截图。
-import { wait, frames, shown, box, hit, reduceMotion, textFit, labelClash } from './lib.js';
+import { wait, frames, shown, box, hit, reduceMotion, textFit, labelClash, typeScale } from './lib.js';
 
 const MIN_FIG_PX = 12;
 
@@ -58,6 +58,7 @@ export async function run({ theme = 'light' } = {}) {
         const body = info.querySelector('.info-body');
         // 信息框按内容定高：内容短时正文本来就矮，只有放不下（要滚动）时才要求至少 3 行
         if (body.scrollHeight > body.clientHeight + 1 && body.clientHeight < 3 * 24) say(`信息框正文只剩 ${body.clientHeight} 像素高（不到 3 行）`);
+        typeScale(info, { title: '.info-head h2', exempt: '.info-key b', say });
       }
     }
   }

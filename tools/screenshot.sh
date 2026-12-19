@@ -4,6 +4,8 @@
 # 用法：tools/screenshot.sh <页面和 # 后的状态> <输出文件> [宽x高]
 # 例：  tools/screenshot.sh 'suboccipital.html#t=clinic&i=frt&tl=1&pos=1&theme=light' docs/screenshots/suboccipital.png
 # 默认 1280x800、1.5625 倍像素（输出 2000 像素宽，与现有截图一致）。
+# 已知：无头模式下枕下肌群页「结构」主题的 3D 模型是空白的（改动前的版本也一样，2026-12-19 对比过），预览窗格里正常。
+#       拿它核对信息框可以，核对模型用预览窗格；docs/screenshots/ 的截图状态都能正常出模型。
 set -euo pipefail
 [ $# -ge 2 ] || { sed -n '2,6p' "$0"; exit 1; }
 page=$1 out=$2 size=${3:-1280x800}

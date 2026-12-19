@@ -24,7 +24,7 @@ state.js（选了什么）→ context.js（该高亮什么）→ 各视图与检
 | `js/app.js` | 神经丛页入口，事件绑定与快捷键 |
 | `js/suboccipital/` | 枕下肌群页，与神经丛引擎无关 |
 | `tests/` | 数据检查（`npm test`）；`tests/ui/` 是在预览里跑的界面走查 |
-| `tools/` | 网格生成、截图、U 盘打包 |
+| `tools/` | 网格生成、截图、U 盘打包、演示视频 |
 
 ## 术语
 
@@ -40,3 +40,15 @@ state.js（选了什么）→ context.js（该高亮什么）→ 各视图与检
 | 臂丛、腰骶丛神经走行 | 需要 Blender 和 Z-Anatomy，见 [tools/zanatomy/README.md](../tools/zanatomy/README.md) |
 
 枕下网格重新生成后，运行 `node tools/suboccipital-landmarks.mjs` 重量骨性标志，更新 `js/suboccipital/data.js` 里的坐标。
+
+## 演示视频
+
+`tools/demo-video/make.sh` 生成枕下肌群页的演示视频（2026-12-19 第一次做），输出到 docs 下的 video 文件夹（在 .gitignore 里，不进仓库）：配音加轻音乐一版、只有音乐一版。需要 macOS（`say` 的中文语音）、Chrome、ffmpeg，预览服务器在跑。
+
+- 旁白和字幕在 `tools/demo-video/suboccipital.json`，镜头和点击在 `record.mjs` 的 `SCENES`。旁白只用页面数据里已核对过的事实，不另写新内容。
+- 每段长度按配音时长定：配音从段首 0.3 秒开始，说完留 0.7 秒。
+- 录制时页面时钟由 `clock.js` 接管，每帧推进 1/30 秒，画面节奏与机器快慢无关。不用 Chrome 的虚拟时间：输入事件会卡死截图。
+- 音乐由 `music.py` 用代码合成，没有版权问题。
+- `--test N` 只录前 N 段，试新分镜用。
+- 页面改版后选择器或镜头变了，先 `--test` 录一遍，看帧再出整片。
+

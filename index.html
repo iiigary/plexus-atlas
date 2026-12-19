@@ -157,7 +157,7 @@
         <span id="limbCaption"></span>
       </div>
 
-      <!-- 信息框：标题、一句结论、关键数字和「证据」，下面按页签一次显示一节。收起（I）后只留「受累 / 支配」 -->
+      <!-- 信息框：标题、一句结论、关键数字，下面的各节在损伤和自测时按页签一次显示一节，看结构时全部列出。收起（I）后只留「受累 / 支配」 -->
       <div class="info" id="info">
         <div class="info-head">
           <div class="tag-row" id="dTags"></div>
@@ -177,13 +177,13 @@
         </div>
         <div class="info-body">
           <section class="info-pane" data-pane="sum"><div class="limb-summary" id="limbSummary"></div></section>
-          <section class="info-pane" data-pane="pos"><p class="info-site" id="dSegments"></p><p id="dSpatial"></p></section>
+          <section class="info-pane" data-pane="pos"><h3 class="flat-only">位置</h3><div><p class="info-site" id="dSegments"></p><p id="dSpatial"></p></div></section>
           <section class="info-pane" data-pane="func">
             <h3>运动</h3><p id="dMotor"></p>
             <h3>感觉</h3><p id="dSensory"></p>
           </section>
-          <section class="info-pane" data-pane="clin"><p id="dClinical"></p></section>
-          <section class="info-pane clinical-card" data-pane="exam" id="dCard"><dl id="dCardBody"></dl></section>
+          <section class="info-pane" data-pane="clin"><h3 class="flat-only">临床</h3><p id="dClinical"></p></section>
+          <section class="info-pane clinical-card" data-pane="exam" id="dCard"><h3 class="flat-only">查体</h3><dl id="dCardBody"></dl></section>
           <section class="info-pane info-evidence" data-pane="ev" id="dEvidence"></section>
         </div>
       </div>

@@ -554,13 +554,13 @@ body:not(.info-collapsed) .limb-status { display: none; }
 
 /* 当前状态摘要：每行 = 小标题（带图例色块）+ 名称标签或一句话 */
 .limb-summary {
-  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 10px; align-items: start;
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 12px; align-items: start;
   min-height: 0;
 }
 .limb-summary:empty { display: none; }
 .sum-row { display: contents; }
 .sum-key {
-  font-size: var(--fs-caption); font-weight: 600; color: var(--muted); letter-spacing: 0.04em;
+  font-size: var(--fs-label); font-weight: 400; color: var(--muted);
   white-space: nowrap; padding-top: 3px; display: inline-flex; align-items: center; gap: 5px;
 }
 .sum-key::before { content: ""; width: 11px; height: 11px; border-radius: 2px; flex: none; display: none; }
@@ -569,17 +569,17 @@ body:not(.info-collapsed) .limb-status { display: none; }
 .sum-row.keep .sum-key::before { display: block; border: 1.5px dotted var(--keep-color); }
 .sum-row.full .sum-key, .sum-row.missed .sum-key { color: var(--lesion-color); }
 .sum-row.keep .sum-key, .sum-row.ok .sum-key { color: var(--keep-color); }
-.sum-val { display: flex; flex-wrap: wrap; gap: 4px 5px; font-size: var(--fs-label); line-height: var(--lh-base); min-width: 0; }
+.sum-val { display: flex; flex-wrap: wrap; gap: 5px 5px; font-size: var(--fs-body); line-height: 1.7; min-width: 0; }
 .sum-row.diff .sum-val { color: var(--muted); }
 
 .mini-chip {
-  font-size: var(--fs-caption);
+  font-size: var(--fs-label);
   line-height: var(--lh-base);
   padding: 2px 8px;
   border-radius: 4px;
   background: var(--accent-soft);
   color: var(--accent);
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
   font-family: inherit;
@@ -597,13 +597,15 @@ body:not(.info-collapsed) .limb-status { display: none; }
 .mini-chip.pick { background: var(--accent-soft); }
 .mini-chip.more { background: transparent; color: var(--muted); border-style: solid; font-weight: 500; }
 
-/* ---------- 信息框（右列肢体图下方，排在留白处：无底块，标题行下一条细线） ---------- */
-.info { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; border-top: 1px solid var(--border); padding-top: 10px; margin-top: 2px; }
+/* ---------- 信息框（右列肢体图下方，排在留白处：无底块，标题行下一条细线） ----------
+   排版（2026-12-19）：字号三档（标题 20、内容 14–15、小标签和英文名 13），粗细两档（常规、600），
+   间距两种（组内 6–8、组间 16），底部留 20。 */
+.info { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; border-top: 1px solid var(--border); padding: 12px 0 20px; margin-top: 2px; }
 .info-head { flex: none; }
 .tag-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .tag-row:empty { display: none; }
 .tag {
-  font-size: var(--fs-caption);
+  font-size: var(--fs-label);
   font-weight: 600;
   padding: 2px 7px;
   border-radius: 4px;
@@ -611,22 +613,23 @@ body:not(.info-collapsed) .limb-status { display: none; }
   color: var(--accent);
 }
 .tag.lesion { background: rgba(220, 38, 38, 0.14); color: var(--lesion-color); }
-.info h2 { display: inline; font-size: var(--fs-h2); font-weight: 700; line-height: var(--lh-tight); letter-spacing: 0.01em; }
+.info h2 { display: inline; font-size: var(--fs-h2); font-weight: 600; line-height: var(--lh-tight); letter-spacing: 0.01em; }
 /* 标题和英文名排在一行（放不下时英文名接着折行），下一行是结论 */
 .info .info-head .en-name { display: inline; margin-left: 8px; }
 .tag-row { margin-bottom: 6px; }
 .info .en-name { font-size: var(--fs-label); color: var(--muted); margin: 2px 0 2px; }
-.info-gist { font-size: var(--fs-body); font-weight: 600; line-height: var(--lh-base); margin-top: 4px; }
+.info-gist { font-size: var(--fs-lead); font-weight: 400; line-height: 1.7; margin-top: 6px; }
+.info-gist b { font-weight: 600; }
 .info-gist:empty { display: none; }
 /* 关键数字：数字用强调色加粗，说明跟在后面 */
-.info-key { display: flex; align-items: baseline; column-gap: 6px; flex-wrap: wrap; margin-top: 2px; font-size: var(--fs-label); line-height: var(--lh-base); }
+.info-key { display: flex; align-items: baseline; column-gap: 6px; flex-wrap: wrap; margin-top: 6px; font-size: var(--fs-label); line-height: var(--lh-base); }
 .info-key:empty { display: none; }
-.info-key b { font-size: 20px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.info-key b { font-size: 20px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .info-key span { color: var(--muted); }
 .info-site { color: var(--muted); }
 .info-site:empty { display: none; }
 .info-evidence ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-label); line-height: var(--lh-base); }
-.info-tabs { flex: none; display: flex; align-items: center; gap: 0; margin-top: 8px; border-bottom: 1px solid var(--border); }
+.info-tabs { flex: none; display: flex; align-items: center; gap: 0; margin-top: 16px; border-bottom: 1px solid var(--border); }
 .info-tab {
   border: 0; background: none; cursor: pointer; white-space: nowrap; padding: 7px 4px;
   font: inherit; font-size: var(--fs-label); color: var(--muted); box-shadow: inset 0 -2px 0 transparent;
@@ -635,12 +638,26 @@ body:not(.info-collapsed) .limb-status { display: none; }
 .info-tab.active { color: var(--accent); font-weight: 600; box-shadow: inset 0 -2px 0 currentColor; }
 .info-toggle { margin-left: auto; padding-right: 0; }
 /* 正文限高（至少 3 行），长的在框内滚动；标题区长短不一，所以限正文而不限整个信息框 */
-.info-body { flex: 1 1 auto; min-height: 0; max-height: max(76px, 20vh); overflow-y: auto; scrollbar-width: thin; padding-top: 8px; }
+.info-body { flex: 1 1 auto; min-height: 0; max-height: max(76px, 20vh); overflow-y: auto; scrollbar-width: thin; padding-top: 12px; }
 .info-pane { display: none; }
 .info-pane.on { display: block; }
-.info-pane h3 { font-size: var(--fs-caption); font-weight: 600; letter-spacing: var(--ls-caps); color: var(--muted); margin-bottom: 3px; }
-.info-pane p + h3 { margin-top: 10px; }
-.info-pane p { font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text); }
+.info-pane h3 { font-size: var(--fs-label); font-weight: 400; color: var(--muted); margin-bottom: 4px; }
+.info-pane p + h3 { margin-top: 8px; }
+.info-pane p { font-size: var(--fs-body); line-height: 1.7; color: var(--text); }
+.info-pane .flat-only { display: none; }
+/* 看结构时（没有损伤、不在自测）：不用页签，左边一列灰色小标签、右边内容，各项全部列出（和损伤时的「瘫痪 / 部分 / 保留」、枕下肌群页的「起点 / 止点」一样） */
+.info { position: relative; }
+.info.flat .info-tab[data-tab] { display: none; }
+.info.flat .info-tabs { position: absolute; top: 8px; right: 0; margin: 0; border-bottom: 0; }
+.info.flat .info-head { padding-right: 44px; }
+.info.flat .info-body { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 12px; align-content: start; align-items: start; padding-top: 16px; max-height: max(120px, 24vh); }
+.info.flat .info-pane.on, .info.flat .info-pane.flat-on, .info.flat .limb-summary { display: contents; }
+.info.flat .info-pane .flat-only { display: block; }
+.info.flat .info-pane h3 { grid-column: 1; margin: 0; padding-top: 2px; white-space: nowrap; }
+.info.flat .info-pane > :not(h3) { grid-column: 2; margin: 0; }
+.info.flat .info-pane p + h3 { margin-top: 0; }
+.info.flat .info-site { display: block; }
+body.present .info.flat .info-pane[data-pane="ev"] { display: none; }
 .info-pane p:empty { display: none; }
 /* 收起（I）：只留「受累 / 支配 / 作答」一节和展开按钮 */
 .info.collapsed .info-head, .info.collapsed .info-tab { display: none; }

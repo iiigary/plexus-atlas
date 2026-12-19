@@ -87,7 +87,8 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 let refs = [];
 function renderSummary(sum, fallback) {
   gist = sum?.gist || fallback || '';
-  $('dGist').textContent = gist;
+  // 只有节段（C5–C8、L4、S1 这类）加粗，其余常规粗细
+  $('dGist').innerHTML = esc(gist).replace(/\b[CTLS]\d(?:\s*[–-]\s*[CTLS]?\d)?\b/g, '<b>$&</b>');
   $('dKey').innerHTML = sum?.key ? `<b>${esc(sum.key.v)}</b><span>${esc(sum.key.l)}</span>` : '';
   refs = (sum?.refs || []).filter(r => REFS[r]);
   $('btnEvidence').classList.toggle('is-hidden', !refs.length);
@@ -186,6 +187,10 @@ export function syncInfo() {
   PANES.forEach(k => paneEl(k).classList.toggle('on', k === cur));
   // 收起：平时默认展开；投影模式和自测默认收起（字幕和题目已经占了注意力），三种场合各记各的
   const open = infoOpen();
+  // 看结构时各节都只有两三行，不用页签，全部列出；损伤和自测内容多，保留页签
+  const flat = open && !lesion && !state.quizMode;
+  $('info').classList.toggle('flat', flat);
+  PANES.forEach(k => paneEl(k).classList.toggle('flat-on', flat && avail.includes(k)));
   $('info').classList.toggle('collapsed', !open);
   $('btnDock').textContent = open ? '收起' : '详情 ▴';
   $('btnDock').setAttribute('aria-expanded', open);

@@ -99,7 +99,8 @@ function buildScene(parts) {
   }
   box.getCenter(center);
   const size = box.getSize(new THREE.Vector3());
-  fitDist = (size.y / 2) / Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * 1.14 + size.z / 2;
+  // 1.04：上下只留很窄的边（原来 1.14，模型上方空出一截，2026-12-19 收紧）
+  fitDist = (size.y / 2) / Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * 1.04 + size.z / 2;
 
   zones.forEach(z => {
     const el = document.createElement('span');

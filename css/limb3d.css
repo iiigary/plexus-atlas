@@ -19,7 +19,7 @@
 .l3-label.hot { font-weight: 600; z-index: 1; }
 
 /* 左半前面观、右半后面观的小标题（与示意图的「前面观 / 后面观」一致） */
-.l3-title { position: absolute; top: 2px; transform: translateX(-50%); pointer-events: none;
+.l3-title { position: absolute; top: 0; transform: translateX(-50%); pointer-events: none;
   font-size: var(--fs-caption); color: var(--muted); }
 
 svg#limbSvg.is-hidden { display: none; }

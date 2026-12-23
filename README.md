@@ -6,7 +6,7 @@
 
 [**打开在线版 →**](https://iiigary.github.io/plexus-atlas/) &nbsp;·&nbsp; [离线使用](#本地运行) &nbsp;·&nbsp; [内容来源](#内容是怎么做出来的) &nbsp;·&nbsp; [报告错误](https://github.com/iiigary/plexus-atlas/issues/new)
 
-![MIT](https://img.shields.io/badge/code-MIT-1E2640) ![data](https://img.shields.io/badge/3D%20data-CC%20BY%20%2F%20CC%20BY--SA%204.0-C4573A) ![offline](https://img.shields.io/badge/离线可用-无需安装-7F9B77) ![lang](https://img.shields.io/badge/界面-简体中文-6F93AE)
+![code](https://img.shields.io/badge/code-AGPL--3.0-1E2640) ![content](https://img.shields.io/badge/content-CC%20BY--NC--SA%204.0-1E2640) ![data](https://img.shields.io/badge/3D%20data-CC%20BY%20%2F%20CC%20BY--SA%204.0-C4573A) ![offline](https://img.shields.io/badge/离线可用-无需安装-7F9B77) ![lang](https://img.shields.io/badge/界面-简体中文-6F93AE)
 
 </div>
 
@@ -71,7 +71,7 @@
 
 ## 许可与署名
 
-原创内容采用 [MIT 许可证](LICENSE)。第三方数据按各自许可使用：
+说明文字、题目和文档采用 CC BY-NC-SA 4.0：非商业教学和自学可以自由使用，商业用途请先联系取得授权。代码采用 [AGPL-3.0](LICENSE)。具体划分见 [LICENSE-CONTENT.md](LICENSE-CONTENT.md)。第三方数据按各自许可使用：
 
 - 神经与动脉走行、背阔肌：[Z-Anatomy](https://github.com/Z-Anatomy/Models-of-human-anatomy)（CC BY-SA 4.0）
 - 骨骼、肌肉网格：[BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html)（© The Database Center for Life Science，CC BY 4.0）

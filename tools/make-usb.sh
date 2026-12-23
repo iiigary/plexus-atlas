@@ -13,7 +13,7 @@ IFS=, read -r -a PAGE_HTML <<< "$HTML"
 
 rm -rf "$OUT"
 mkdir "$OUT"
-cp -R index.html "${PAGE_HTML[@]}" css js vendor assets CREDITS.md LICENSE serve.ps1 serve.py start.command "$OUT/"
+cp -R index.html "${PAGE_HTML[@]}" css js vendor assets CREDITS.md LICENSE LICENSE-CONTENT.md serve.ps1 serve.py start.command "$OUT/"
 # .bat 必须是 CRLF 换行，否则 Windows 的 cmd 可能解析出错
 perl -pe 's/\r?\n/\r\n/' start.bat > "$OUT/start.bat"
 cat > "$OUT/使用说明.txt" <<EOF
@@ -26,7 +26,7 @@ Mac：双击 start.command（需要已安装 Python 3）。
 各页面从页面左上角的切换按钮进入。
 在线版：https://iiigary.github.io/plexus-atlas/
 
-许可证与素材署名见 LICENSE 和 CREDITS.md。
+可以自由用于非商业教学，商业用途需先取得授权。许可证与素材署名见 LICENSE-CONTENT.md、LICENSE 和 CREDITS.md。
 EOF
 perl -pi -e 's/\r?\n/\r\n/' "$OUT/使用说明.txt"
 find "$OUT" -name .DS_Store -delete

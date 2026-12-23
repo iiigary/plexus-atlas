@@ -35,7 +35,7 @@ const rows = [
 for (const [text, what] of rows) if (!readme.includes(text)) bad.push(`README「一眼看懂」的${what}应为：${text}`);
 
 // 2. 文档里提到的仓库路径
-const TOP = /^(js|css|docs|tests|tools|assets|vendor|\.githooks|\.claude)\/|^(index\.html|suboccipital\.html|serve\.py|serve\.ps1|start\.bat|start\.command|package\.json|LICENSE|CREDITS\.md|README\.md|CLAUDE\.md)$/;
+const TOP = /^(js|css|docs|tests|tools|assets|vendor|\.githooks|\.claude)\/|^(index\.html|suboccipital\.html|serve\.py|serve\.ps1|start\.bat|start\.command|package\.json|LICENSE|LICENSE-CONTENT\.md|CREDITS\.md|README\.md|CLAUDE\.md)$/;
 const docs = ['README.md', 'CLAUDE.md', 'CREDITS.md', ...readdirSync(new URL('docs/', root)).filter(f => f.endsWith('.md')).map(f => 'docs/' + f)];
 const tracked = process.env.CHECK_TRACKED ? execSync('git ls-files', { cwd: root }).toString().split('\n') : null;
 for (const f of docs) {

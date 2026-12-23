@@ -1,6 +1,6 @@
 # assets/plexus 的许可证
 
-本目录的文件**不在**项目 MIT 许可证的范围内，按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 发布。
+本目录的文件**不在**项目自身许可证（代码 AGPL-3.0、内容 CC BY-NC-SA 4.0）的范围内，按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 发布。
 
 | 文件 | 内容 |
 |---|---|

@@ -1,6 +1,6 @@
 # 署名与许可证
 
-本项目的原创内容采用 MIT 许可证，见 [LICENSE](LICENSE)。下列第三方内容不在其范围内，仍按各自的许可证使用。
+本项目自己写的说明文字、题目和文档采用 CC BY-NC-SA 4.0（非商用），代码采用 AGPL-3.0，划分见 [LICENSE-CONTENT.md](LICENSE-CONTENT.md)。下列第三方内容不在其范围内，仍按各自的许可证使用。
 
 ## 改编的内容
 
@@ -8,7 +8,7 @@
   来自 [Z-Anatomy](https://github.com/Z-Anatomy/Models-of-human-anatomy)（`Startup.blend`，2023-05-02 版）。
   原始文件：`Z-Anatomy.zip`，2026-11-27 下载，SHA-256 `e029688545627bd0214b269e1063143abb580aad72b2c2445d6d8a9a0d9da736`。
   署名：Z-Anatomy – The libre 3D atlas of anatomy；BodyParts3D – The Database Center for Life Science。
-  许可证 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)：这一目录按同样的许可证发布，不适用本项目的 MIT 许可证。
+  许可证 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)：这一目录按同样的许可证发布，不适用本项目自己的许可证。
   Z-Anatomy 自 2027 年起分享的内容改用 CC BY-NC-SA 4.0（非商用），本项目用的是此前的版本（[许可说明](https://docs.google.com/document/d/1peWW_7IiVgTTAwcI_auv38YSJ6qGWRuTMxzzhkRpXIk/)，2026-12-23 查阅）。
   改动：
   - 取中心线，配准到 BodyParts3D 骨骼，按本页节点拆分。
@@ -43,7 +43,7 @@
   - 运动：点头、转头、头前伸、屈曲旋转是简化的主运动示意，未包含伴随运动；角度取自页面「证据」中列出的文献
     （出处汇总在 `docs/sources.md`）。
 - **部分病例定位题**（`js/atlases/brachial/quiz.js` 的 `CASES`）
-  改编自 [rjg/brachialplexus](https://github.com/rjg/brachialplexus) 的 `Brachial Plexus Data.txt`，MIT 许可证。
+  改编自 [rjg/brachialplexus](https://github.com/rjg/brachialplexus) 的 `Brachial Plexus Data.txt`，MIT 许可证，© 2011 Ryan Golden，声明全文见 `js/atlases/brachial/LICENSE-cases.md`。
   改动：译为中文、改写题干，修正了原第 9 例（把屈肘无力归于后束），并补充了多例。
 
 ## 借鉴思路（未复制内容）

@@ -11,6 +11,12 @@
 mkdir -p raw/z-anatomy && curl -fL -o raw/z-anatomy/Z-Anatomy.zip https://raw.githubusercontent.com/Z-Anatomy/Models-of-human-anatomy/master/Z-Anatomy.zip
 ```
 
+核对下载的是同一个文件（现有数据由它生成，2026-11-27 下载）；对不上就先停下，看下面「许可」：
+
+```bash
+echo "e029688545627bd0214b269e1063143abb580aad72b2c2445d6d8a9a0d9da736  raw/z-anatomy/Z-Anatomy.zip" | shasum -a 256 -c
+```
+
 ```bash
 unzip -q raw/z-anatomy/Z-Anatomy.zip -d raw/z-anatomy/src
 ```
@@ -18,6 +24,15 @@ unzip -q raw/z-anatomy/Z-Anatomy.zip -d raw/z-anatomy/src
 - `assets/limb/`、`assets/lower-limb/` 已生成（BodyParts3D 骨骼，用作配准目标）。
 
 `raw/` 已被 git 忽略。Blender 一律用 `--disable-autoexec` 运行，不执行 `.blend` 里内嵌的脚本，也不安装压缩包里的插件。
+
+## 许可
+
+2026-12-23 查阅 Z-Anatomy 的[许可说明](https://docs.google.com/document/d/1peWW_7IiVgTTAwcI_auv38YSJ6qGWRuTMxzzhkRpXIk/)（仓库的 `License.txt` 已改为指向它）：
+
+- 2027 年之前分享的内容是 CC BY-SA 4.0，2027 年起是 CC BY-NC-SA 4.0（非商用）。上面校验值对应的版本属于前者。
+- 换用新版本之前先看它的许可：非商用的数据会让整个站点不能用于商业场合，要先和用户商量。
+- 说明里还写着：把模型放进专门读取它的应用，要公开改过的模型和应用代码。本仓库两者都已公开；如果以后要闭源，先处理这一条。
+- 内耳（CC BY-NC-SA 4.0）和肾（CC BY-NC 4.0）来自第三方，现在就是非商用，不要导出。
 
 ## 步骤
 

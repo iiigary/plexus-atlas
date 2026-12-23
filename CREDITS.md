@@ -6,8 +6,10 @@
 
 - **3D 解剖视图的神经与动脉走行、椎骨、斜角肌网格，以及两个视图共用的背阔肌网格**（`assets/plexus/`）
   来自 [Z-Anatomy](https://github.com/Z-Anatomy/Models-of-human-anatomy)（`Startup.blend`，2023-05-02 版）。
+  原始文件：`Z-Anatomy.zip`，2026-11-27 下载，SHA-256 `e029688545627bd0214b269e1063143abb580aad72b2c2445d6d8a9a0d9da736`。
   署名：Z-Anatomy – The libre 3D atlas of anatomy；BodyParts3D – The Database Center for Life Science。
   许可证 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)：这一目录按同样的许可证发布，不适用本项目的 MIT 许可证。
+  Z-Anatomy 自 2027 年起分享的内容改用 CC BY-NC-SA 4.0（非商用），本项目用的是此前的版本（[许可说明](https://docs.google.com/document/d/1peWW_7IiVgTTAwcI_auv38YSJ6qGWRuTMxzzhkRpXIk/)，2026-12-23 查阅）。
   改动：
   - 取中心线，配准到 BodyParts3D 骨骼，按本页节点拆分。
   - 补画 Z-Anatomy 缺失或接错的段落：外侧束、内侧束、下干后股、正中神经内外侧根、肌皮神经与腋神经起始段等。

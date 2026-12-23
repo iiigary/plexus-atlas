@@ -26,6 +26,7 @@ const captionEl = document.getElementById('hud3dCaption');
 const V3 = META.view3d || {};
 const defaultCaption = V3.caption || '';
 captionEl.textContent = defaultCaption;
+let restCaption = defaultCaption, hovering = false; // 没有悬停时显示的说明
 // 预设视角（工具行「视角」下拉里），由各图谱的 META.view3d.presets 决定
 document.getElementById('camPresets').insertAdjacentHTML('beforeend', (V3.presets || []).map((p, i) =>
   `<button class="dd-item${i ? '' : ' active'}" role="menuitemradio" data-cam="${p.cam}"${p.title ? ` title="${p.title}"` : ''}>${p.label}</button>`).join(''));
@@ -39,7 +40,7 @@ const PALETTES = {
     C: {
       root: '#2563eb', trunk: '#0891b2', ant: '#059669', post: '#d97706', collateral: '#64748b',
       lesion: '#dc2626', partial: '#ea580c', accent: '#0284c7', muscle: '#c9ad8f', bone: '#a8a29e', artery: '#f87171',
-      arteryEmissive: '#000000', pulse: '#0ea5e9', boneOpacity: 0.38, arteryOpacity: 0.6, glow: 0.12,
+      arteryEmissive: '#000000', pulse: '#0ea5e9', boneOpacity: 0.38, arteryOpacity: 0.6, glow: 0.12, dashTint: 0.75,
     },
     NODE: {
       lat_cord: '#059669', post_cord: '#d97706', med_cord: '#047857', musculocutaneous: '#2563eb', axillary: '#b45309',
@@ -50,7 +51,7 @@ const PALETTES = {
     C: {
       root: '#38bdf8', trunk: '#06b6d4', ant: '#34d399', post: '#fbbf24', collateral: '#94a3b8',
       lesion: '#f43f5e', partial: '#fb923c', accent: '#7dd3fc', muscle: '#bfa58a', bone: '#e7e2d8', artery: '#dc2626',
-      arteryEmissive: '#450a0a', pulse: '#ffffff', boneOpacity: 0.3, arteryOpacity: 0.8, glow: 0.22,
+      arteryEmissive: '#450a0a', pulse: '#ffffff', boneOpacity: 0.3, arteryOpacity: 0.8, glow: 0.22, dashTint: 0.75,
     },
     NODE: {
       lat_cord: '#34d399', post_cord: '#fbbf24', med_cord: '#10b981', musculocutaneous: '#60a5fa', axillary: '#f59e0b',
@@ -97,10 +98,10 @@ let drawnInto = new Set(); // 有补画连线接入的节点（它与上一级�
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 // id → { group, mat, cutMat, base, halo, label, r, sphere, anchorK,
-//        course: { mesh, curve, segs, samples, total } | null, twigs: [{ mesh, start, samples, k }],
+//        course: { mesh, curve, segs, samples, total, dash } | null, twigs: [{ mesh, start, samples, k }],
 //        pts 自身走行与细枝的采样点（取景用）, pickPts 再加上归它的连线（点选容差用） }
 const nodeObjs = {};
-const edgeObjs = []; // { key, to, collateral, mesh, mat, base, curve, pulse, pulseOn }
+const edgeObjs = []; // { key, to, collateral, mesh, dash, mat, base, curve, pulse, pulseOn }
 const siteSets = {}; // 损伤预设 → 走行上的部位标记 { group, items: [{ level, mesh, ring, label, pos, node, k }] }
 let lastIsoKey = null; // 上一次自动取景对应的对象，换了对象才转镜头
 const muscleObjs = {}; // 靶区 id → { mat, meshes }
@@ -131,6 +132,39 @@ function tubeMesh(points, r, mat) {
   const segs = Math.max(16, Math.ceil(curve.getLength() * 3));
   const geo = new THREE.TubeGeometry(curve, segs, r, RADIAL, false);
   return { mesh: new THREE.Mesh(geo, mat), curve, segs };
+}
+
+// 被高亮肌肉挡住的主干画成虚线。绘制顺序：神经（写深度）→ 骨骼、肌肉 → 虚线。
+// 高亮的肌肉画到神经前面时在模板缓冲里记 1，虚线只画在记了 1 的像素上，所以神经互相遮挡、骨骼遮挡都不算。
+const DASH_ON = 1, DASH_OFF = 0.6; // cm
+function dashMat(length) {
+  return new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4,
+    stencilWrite: true, stencilRef: 1, stencilFunc: THREE.EqualStencilFunc,
+    uniforms: { color: { value: new THREE.Color() }, edge: { value: new THREE.Color() }, periods: { value: length / (DASH_ON + DASH_OFF) } },
+    vertexShader: 'varying float along; varying vec3 n; void main() { along = uv.x; n = normalMatrix * normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform vec3 color, edge; uniform float periods; varying float along; varying vec3 n;
+      void main() {
+        if (fract(along * periods) > ${(DASH_ON / (DASH_ON + DASH_OFF)).toFixed(3)}) discard;
+        // 正对镜头处最亮，两侧过渡到神经本色，近看仍像管子
+        gl_FragColor = vec4(mix(edge, color, smoothstep(0.1, 0.75, normalize(n).z)), 1.0);
+        #include <colorspace_fragment>
+      }`,
+  });
+}
+// 与原管共用几何体（连同按损伤点切分的分组），不参与点选
+function dashOver(mesh, mats) {
+  const m = new THREE.Mesh(mesh.geometry, mats);
+  m.renderOrder = 2;
+  m.visible = false;
+  mesh.renderOrder = -1;
+  mesh.parent.add(m);
+  return m;
+}
+const WHITE = new THREE.Color('#ffffff');
+function setDash(mat, color) {
+  mat.uniforms.edge.value.set(color);
+  mat.uniforms.color.value.set(color).lerp(WHITE, C.dashTint);
 }
 
 // 沿曲线约每 0.5 cm 一个点，用于点选容差和取景
@@ -212,7 +246,8 @@ function buildNerves() {
       t.userData.nodeId = n.id;
       ng.add(t);
       pickables.push(t);
-      course = { mesh: t, curve, segs, samples: curve.getSpacedPoints(segs), total };
+      const len = curve.getLength();
+      course = { mesh: t, curve, segs, samples: curve.getSpacedPoints(segs), total, dash: dashOver(t, [dashMat(len), dashMat(len)]) };
       pts.push(...sampleCurve(curve));
       if (LABEL_ALONG[n.stage]) labelPos = curve.getPointAt(LABEL_ALONG[n.stage]);
     }
@@ -252,12 +287,13 @@ function buildNerves() {
     const pulse = new THREE.Mesh(new THREE.SphereGeometry(EDGE_R[e.type] * 1.25, 10, 8), pulseMat);
     pulse.visible = false;
     g.add(mesh, pulse);
+    const dash = dashOver(mesh, dashMat(curve.getLength()));
     // 连线点中时算作它颜色所属的结构：根→干的连线画成根的颜色，归根；其余归下游结构
     const owner = toNode.stage === 'trunk' ? e.from : e.to;
     mesh.userData.nodeId = owner;
     pickables.push(mesh);
     nodeObjs[owner].pickPts.push(...sampleCurve(curve));
-    edgeObjs.push({ key, to: e.to, collateral: e.type === 'collateral', mesh, mat, base, baseOf, curve, pulse, pulseOn: true });
+    edgeObjs.push({ key, to: e.to, collateral: e.type === 'collateral', mesh, dash, mat, base, baseOf, curve, pulse, pulseOn: true });
   });
   scene.add(g);
 }
@@ -266,7 +302,7 @@ function buildNerves() {
 function buildMuscles(parts) {
   const g = groups.muscles = new THREE.Group();
   const zone = id => muscleObjs[id] || (muscleObjs[id] = {
-    mat: new THREE.MeshStandardMaterial({ color: C.muscle, roughness: 0.7, transparent: true, opacity: 0.3, depthWrite: false }), meshes: [],
+    mat: new THREE.MeshStandardMaterial({ color: C.muscle, roughness: 0.7, transparent: true, opacity: 0.3, depthWrite: false, stencilRef: 1, stencilZPass: THREE.ReplaceStencilOp }), meshes: [],
   });
   mats.bgMuscle = new THREE.MeshStandardMaterial({ color: C.muscle, roughness: 0.75, transparent: true, opacity: 0.18, depthWrite: false });
   parts.forEach(p => {
@@ -468,7 +504,8 @@ function captionFor(hit) {
 
 function hoverHit(hit) {
   viewport.style.cursor = hit ? 'pointer' : '';
-  captionEl.textContent = hit ? captionFor(hit) : defaultCaption;
+  hovering = !!hit;
+  captionEl.textContent = hit ? captionFor(hit) : restCaption;
   on.onNodeHover((hit && hit.node) || null);
 }
 
@@ -527,7 +564,7 @@ function fail(message) {
 async function build() {
   building = true;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, stencil: true });
   } catch (err) {
     fail('此浏览器无法创建 WebGL，3D 视图不可用。');
     return;
@@ -652,6 +689,9 @@ export function update(ctx) {
       g.clearGroups();
       if (at > 0) g.addGroup(0, at, 0);
       if (at < total) g.addGroup(at, total - at, 1);
+      o.course.dash.visible = !!ctx && related;
+      setDash(o.course.dash.material[0], col);
+      setDash(o.course.dash.material[1], C.lesion);
     }
     o.twigs.forEach(t => { t.mesh.material = split && t.k >= cut.k ? o.cutMat : o.mat; });
     o.sphere.material = split && o.anchorK >= cut.k ? o.cutMat : o.mat;
@@ -681,6 +721,8 @@ export function update(ctx) {
     e.mat.opacity = alpha;
     e.mat.depthWrite = alpha > 0.5;
     e.pulseOn = pulseOn;
+    e.dash.visible = !!ctx && alpha === 1 && e.mesh.visible;
+    setDash(e.dash.material, color);
   });
 
   // 肌肉：损伤 → 完全/部分受累，保留的用本色；选中结构或分区 → 它支配的肌肉。
@@ -690,13 +732,18 @@ export function update(ctx) {
   else if (ctx) (ctx.zoneId ? [ctx.zoneId] : PlexusModel.zonesFor(ctx.activeId)).forEach(id => hits.set(id, 'on'));
   const spared = new Set(ctx && ctx.isLesion ? ctx.spared : []);
   groups.muscles.visible = show.muscles || !!iso;
+  let covering = false; // 有没有会挡住神经的高亮肌肉
   Object.entries(muscleObjs).forEach(([id, m]) => {
     const h = state.quizMode && state.quizPicks.has(id) ? 'on' : hits.get(id) || (spared.has(id) ? 'spared' : null);
     const color = h === 'full' ? C.lesion : h === 'partial' ? C.partial : h === 'on' ? C.accent : C.muscle;
     m.mat.color.set(color);
     m.mat.opacity = h === 'spared' ? 0.5 : h ? 0.72 : (ctx ? 0.1 : 0.3);
+    m.mat.stencilWrite = !!h;
+    if (h && groups.muscles.visible) covering = true;
     m.meshes.forEach(x => { x.visible = show.muscles || !iso || !!h; });
   });
+  restCaption = (ctx && covering ? '虚线：被肌肉挡住的一段 · ' : '') + defaultCaption; // 放最前：窄窗口会截掉后半句
+  if (!hovering) captionEl.textContent = restCaption;
 
   const isoKey = iso ? isolationKey(iso) : null;
   if (!isoKey) lastIsoKey = null;

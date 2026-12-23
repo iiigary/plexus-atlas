@@ -71,7 +71,7 @@
 
 ## 许可与署名
 
-说明文字、题目和文档采用 CC BY-NC-SA 4.0：非商业教学和自学可以自由使用，商业用途请先联系取得授权。代码采用 [AGPL-3.0](LICENSE)。具体划分见 [LICENSE-CONTENT.md](LICENSE-CONTENT.md)。第三方数据按各自许可使用：
+教学和自学可免费使用，商用请先联系授权，详见[许可说明](LICENSE-CONTENT.md)。第三方数据按各自许可使用：
 
 - 神经与动脉走行、背阔肌：[Z-Anatomy](https://github.com/Z-Anatomy/Models-of-human-anatomy)（CC BY-SA 4.0）
 - 骨骼、肌肉网格：[BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html)（© The Database Center for Life Science，CC BY 4.0）
